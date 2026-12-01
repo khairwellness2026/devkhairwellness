@@ -18,6 +18,7 @@ export default function ContactForm({ locale }: ContactFormProps) {
     phone: '',
     subject: '',
     message: '',
+    website: '', // Honeypot field
   });
 
   const [loading, setLoading] = useState(false);
@@ -38,11 +39,11 @@ export default function ContactForm({ locale }: ContactFormProps) {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit message');
+        throw new Error(data.error || t.errorMessage);
       }
 
       setSubmitted(true);
-      setFormData({ full_name: '', email: '', phone: '', subject: '', message: '' });
+      setFormData({ full_name: '', email: '', phone: '', subject: '', message: '', website: '' });
     } catch (err: any) {
       setErrorMsg(err.message || t.errorMessage);
     } finally {
@@ -58,24 +59,31 @@ export default function ContactForm({ locale }: ContactFormProps) {
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <h3 className="font-serif text-xl font-bold text-khair-deepForest">
-            Message Sent Successfully
+            {t.messageSentTitle}
           </h3>
-          <p className="text-xs text-gray-500 max-w-sm mx-auto">
-            Thank you for reaching out to KHAIR International. Our coordinators will review your enquiry and respond promptly.
-          </p>
+          <p className="text-xs text-gray-500 max-w-sm mx-auto">{t.messageSentDesc}</p>
           <button
             type="button"
             onClick={() => setSubmitted(false)}
-            className="mt-4 px-5 py-2 text-xs font-semibold text-khair-deepForest bg-khair-warmIvory rounded-full border border-khair-gold/40"
+            className="mt-4 px-5 py-2 text-xs font-semibold text-khair-deepForest bg-khair-warmIvory rounded-full border border-khair-gold/40 cursor-pointer"
           >
-            Send Another Message
+            {t.sendAnotherMessage}
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <h3 className="font-serif text-xl font-bold text-khair-deepForest">
-            Send Us an Enquiry
-          </h3>
+          <div className="hidden" aria-hidden="true">
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              name="website"
+              value={formData.website}
+              onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+            />
+          </div>
+
+          <h3 className="font-serif text-xl font-bold text-khair-deepForest">{t.sendUsEnquiry}</h3>
 
           {errorMsg && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
@@ -100,11 +108,12 @@ export default function ContactForm({ locale }: ContactFormProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-khair-charcoal mb-1">
-                Email *
+                {t.emailRequired} *
               </label>
               <input
                 type="email"
                 required
+                dir="ltr"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="w-full px-4 py-2.5 text-xs rounded-xl border border-khair-softBeige focus:border-khair-gold outline-none"
@@ -112,10 +121,12 @@ export default function ContactForm({ locale }: ContactFormProps) {
             </div>
             <div>
               <label className="block text-xs font-semibold text-khair-charcoal mb-1">
-                Phone
+                {t.phoneNumber}
               </label>
               <input
                 type="tel"
+                dir="ltr"
+                placeholder="+91 94473 60870"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="w-full px-4 py-2.5 text-xs rounded-xl border border-khair-softBeige focus:border-khair-gold outline-none"
@@ -125,11 +136,11 @@ export default function ContactForm({ locale }: ContactFormProps) {
 
           <div>
             <label className="block text-xs font-semibold text-khair-charcoal mb-1">
-              Subject
+              {t.subjectLabel}
             </label>
             <input
               type="text"
-              placeholder="e.g. Treatment Inquiry, International Patient Stay"
+              placeholder={t.subjectPlaceholder}
               value={formData.subject}
               onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
               className="w-full px-4 py-2.5 text-xs rounded-xl border border-khair-softBeige focus:border-khair-gold outline-none"
@@ -138,7 +149,7 @@ export default function ContactForm({ locale }: ContactFormProps) {
 
           <div>
             <label className="block text-xs font-semibold text-khair-charcoal mb-1">
-              Your Message *
+              {t.yourMessageLabel} *
             </label>
             <textarea
               rows={4}
@@ -155,11 +166,10 @@ export default function ContactForm({ locale }: ContactFormProps) {
             className="w-full py-3 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5 rtl:rotate-180" />
-            <span>{loading ? 'Sending...' : 'Send Message'}</span>
+            <span>{loading ? t.sending : t.sendMessage}</span>
           </button>
         </form>
       )}
     </div>
   );
 }
-

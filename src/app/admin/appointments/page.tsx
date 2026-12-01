@@ -1,33 +1,37 @@
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
+import { requireAdmin } from '@/lib/auth/admin';
 import { getAppointments } from '@/services/appointmentService';
-import { getDepartments } from '@/services/contentService';
+import { getAdminDepartmentsByLocale } from '@/services/contentService';
 import AppointmentsTableClient from './AppointmentsTableClient';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminAppointmentsPage() {
-  const [appointments, departments] = await Promise.all([
+  const session = await requireAdmin();
+
+  const [appointments, deptsByLoc] = await Promise.all([
     getAppointments(),
-    getDepartments('en'),
+    getAdminDepartmentsByLocale(),
   ]);
 
   return (
-    <div className="flex w-full min-h-screen bg-gray-50">
-      <AdminSidebar userRole="SUPER_ADMIN" userEmail="admin@khair.in" />
+    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+      <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="Patient Appointment Enquiries"
-          subtitle="Review, update status, and manage incoming patient consultation requests"
+          subtitle="Review, update status, record internal notes, and manage incoming patient consultation requests"
         />
 
         <div className="p-6 sm:p-8 max-w-7xl">
           <AppointmentsTableClient
             initialAppointments={appointments}
-            departments={departments}
+            departments={deptsByLoc.en}
           />
         </div>
       </div>
     </div>
   );
 }
-

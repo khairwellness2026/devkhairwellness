@@ -11,9 +11,10 @@ const cormorant = Cormorant_Garamond({
   adjustFontFallback: false,
 });
 
+// Inter is a variable font on Google Fonts — omit explicit static weight array
+// so next/font downloads standard .woff2 variable font assets cleanly.
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
   variable: '--font-inter',
   display: 'swap',
   adjustFontFallback: false,
@@ -28,11 +29,35 @@ const amiri = Amiri({
   adjustFontFallback: false,
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing',
+    template: '%s',
+  },
   description:
     'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala. Time-honoured Kottakkal heritage meets evidence-based modern rehabilitation.',
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/images/branding/khair-emblem.png',
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'KHAIR International',
+    title: 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing',
+    description:
+      'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala.',
+    images: [{ url: '/images/hero/hero-ayurveda-still-life.jpg', width: 1200, height: 630, alt: 'KHAIR International' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing',
+    description:
+      'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala.',
+    images: ['/images/hero/hero-ayurveda-still-life.jpg'],
+  },
 };
 
 export default function RootLayout({

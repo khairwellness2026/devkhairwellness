@@ -8,6 +8,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      screens: {
+        xs: "475px",
+      },
       colors: {
         khair: {
           deepForest: "#073D2C",
@@ -36,4 +39,3 @@ const config: Config = {
   plugins: [],
 };
 export default config;
-

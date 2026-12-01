@@ -1,4 +1,5 @@
 import { getServiceRoleClient } from '@/lib/supabase/service-role';
+import { sanitizeSearchQuery } from '@/lib/security/rateLimit';
 import { ContactSubmission, SubmissionStatus } from '@/types';
 
 export async function createContactSubmission(data: {
@@ -41,13 +42,19 @@ export async function getContactSubmissions(filters?: {
   const client = getServiceRoleClient();
   if (!client) return [];
 
-  let query = client.from('contact_submissions').select('*').order('created_at', { ascending: false });
+  let query = client
+    .from('contact_submissions')
+    .select('*')
+    .order('created_at', { ascending: false });
 
   if (filters?.status && filters.status !== 'all') {
     query = query.eq('status', filters.status);
   }
-  if (filters?.search) {
-    query = query.or(`full_name.ilike.%${filters.search}%,email.ilike.%${filters.search}%,message.ilike.%${filters.search}%`);
+  const safeSearch = sanitizeSearchQuery(filters?.search);
+  if (safeSearch) {
+    query = query.or(
+      `full_name.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%,message.ilike.%${safeSearch}%`
+    );
   }
 
   const { data, error } = await query;
@@ -56,11 +63,18 @@ export async function getContactSubmissions(filters?: {
   return data as ContactSubmission[];
 }
 
-export async function updateContactStatus(id: string, status: SubmissionStatus, internal_notes?: string) {
+export async function updateContactStatus(
+  id: string,
+  status: SubmissionStatus,
+  internal_notes?: string
+) {
   const client = getServiceRoleClient();
   if (!client) throw new Error('Database client unavailable');
 
-  const updatePayload: any = { status, updated_at: new Date().toISOString() };
+  const updatePayload: Record<string, unknown> = {
+    status,
+    updated_at: new Date().toISOString(),
+  };
   if (internal_notes !== undefined) {
     updatePayload.internal_notes = internal_notes;
   }
@@ -73,7 +87,7 @@ export async function updateContactStatus(id: string, status: SubmissionStatus, 
     .single();
 
   if (error) throw error;
-  return data;
+  return data as ContactSubmission;
 }
 
 export async function deleteContactSubmission(id: string) {
@@ -84,4 +98,3 @@ export async function deleteContactSubmission(id: string) {
   if (error) throw error;
   return true;
 }
-

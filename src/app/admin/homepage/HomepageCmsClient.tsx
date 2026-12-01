@@ -2,46 +2,69 @@
 
 import { useState } from 'react';
 import { HomepageSection, Locale } from '@/types';
-import { Save, Globe, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
+import { Save, Globe, CheckCircle2, Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import ImageDropzone from '@/components/admin/ImageDropzone';
 
 interface Props {
-  initialSections: Record<string, HomepageSection>;
+  initialByLocale: Record<Locale, Record<string, HomepageSection>>;
 }
 
-export default function HomepageCmsClient({ initialSections }: Props) {
-  const [sections, setSections] = useState<Record<string, HomepageSection>>(initialSections);
+const EDITABLE_SECTIONS = [
+  { key: 'hero', label: '01 — Hero Banner & Headline', hasImages: true },
+  { key: 'departments', label: '02 — Clinical Departments Header', hasImages: false },
+  { key: 'why_choose', label: '03 — Why Choose KHAIR', hasImages: false },
+  { key: 'doctors', label: '04 — Medical Experts Section', hasImages: false },
+  { key: 'gallery_preview', label: '05 — Gallery Preview Section', hasImages: false },
+  { key: 'appointment_cta', label: '06 — Bottom Consultation CTA Banner', hasImages: false },
+];
+
+export default function HomepageCmsClient({ initialByLocale }: Props) {
+  const [byLocale, setByLocale] = useState<Record<Locale, Record<string, HomepageSection>>>(
+    initialByLocale
+  );
   const [activeLang, setActiveLang] = useState<Locale>('en');
+  const [selectedKey, setSelectedKey] = useState<string>('hero');
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
 
-  const rawHero = sections['hero'];
-  const hero = {
-    id: rawHero?.id || 'hero',
-    section_key: 'hero',
-    is_visible: rawHero?.is_visible !== false,
-    sort_order: rawHero?.sort_order || 1,
-    title: rawHero?.title || 'Your Journey Back to Wellbeing',
-    subtitle: rawHero?.subtitle || 'INTEGRATIVE HEALTHCARE',
-    description: rawHero?.description || '',
-    cta_label: rawHero?.cta_label || 'Book Appointment',
-    cta_link: rawHero?.cta_link || '/contact#book-appointment',
-    image_url: rawHero?.image_url || '',
-    mobile_image_url: rawHero?.mobile_image_url || rawHero?.metadata?.mobile_image_url || '',
+  const raw = byLocale[activeLang]?.[selectedKey] || byLocale.en?.[selectedKey];
+  const current = {
+    section_key: selectedKey,
+    is_visible: raw?.is_visible !== false,
+    title: byLocale[activeLang]?.[selectedKey]?.title ?? '',
+    subtitle: byLocale[activeLang]?.[selectedKey]?.subtitle ?? '',
+    description: byLocale[activeLang]?.[selectedKey]?.description ?? '',
+    cta_label: byLocale[activeLang]?.[selectedKey]?.cta_label ?? '',
+    cta_link: byLocale[activeLang]?.[selectedKey]?.cta_link ?? '',
+    image_url: raw?.image_url || '',
+    mobile_image_url: raw?.mobile_image_url || raw?.metadata?.mobile_image_url || '',
   };
 
-  const handleHeroChange = (field: string, val: any) => {
-    setSections((prev) => ({
-      ...prev,
-      hero: {
-        ...(prev['hero'] || hero),
-        [field]: val,
-      },
-    }));
+  const updateField = (field: string, val: any, sharedAcrossLocales = false) => {
+    setByLocale((prev) => {
+      const next = { ...prev };
+      const localesToUpdate: Locale[] = sharedAcrossLocales ? ['en', 'hi', 'ar'] : [activeLang];
+      for (const loc of localesToUpdate) {
+        const existing = next[loc]?.[selectedKey] || ({
+          id: selectedKey,
+          section_key: selectedKey,
+          is_visible: true,
+          sort_order: 1,
+        } as HomepageSection);
+        next[loc] = {
+          ...next[loc],
+          [selectedKey]: {
+            ...existing,
+            [field]: val,
+          },
+        };
+      }
+      return next;
+    });
   };
 
-  const handleSaveAll = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setErrorNotice(null);
@@ -54,38 +77,63 @@ export default function HomepageCmsClient({ initialSections }: Props) {
         body: JSON.stringify({
           type: 'homepage_section',
           payload: {
-            section_key: 'hero',
-            image_url: hero.image_url,
-            mobile_image_url: hero.mobile_image_url,
-            is_visible: hero.is_visible !== false,
+            section_key: selectedKey,
+            image_url: current.image_url,
+            mobile_image_url: current.mobile_image_url,
+            is_visible: current.is_visible,
             locale: activeLang,
-            title: hero.title,
-            subtitle: hero.subtitle,
-            description: hero.description,
-            cta_label: hero.cta_label,
-            cta_link: hero.cta_link,
+            title: current.title,
+            subtitle: current.subtitle,
+            description: current.description,
+            cta_label: current.cta_label,
+            cta_link: current.cta_link,
           },
         }),
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save');
+      if (!res.ok) throw new Error(data.error || 'Failed to save section');
 
-      setSavedNotice('Homepage hero section & banner saved to Supabase successfully.');
+      setSavedNotice(
+        `Section "${selectedKey}" (${activeLang.toUpperCase()}) saved to Supabase successfully.`
+      );
+      setTimeout(() => setSavedNotice(null), 5000);
     } catch (err: any) {
-      setErrorNotice(err.message || 'Failed to save settings.');
+      setErrorNotice(err.message || 'Failed to save homepage section.');
     } finally {
       setSaving(false);
-      setTimeout(() => setSavedNotice(null), 5000);
     }
   };
 
+  const currentMeta = EDITABLE_SECTIONS.find((s) => s.key === selectedKey) || EDITABLE_SECTIONS[0];
+
   return (
-    <form onSubmit={handleSaveAll} className="space-y-8">
-      
-      {/* Top Controls Bar */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-3xl border border-gray-200 shadow-xs">
-        <div className="flex items-center gap-2">
+    <form onSubmit={handleSave} className="space-y-6">
+      {/* Section Selector */}
+      <div className="bg-white p-4 rounded-3xl border border-gray-200 shadow-sm flex flex-wrap gap-2">
+        {EDITABLE_SECTIONS.map((sec) => {
+          const vis = byLocale.en?.[sec.key]?.is_visible !== false;
+          return (
+            <button
+              key={sec.key}
+              type="button"
+              onClick={() => setSelectedKey(sec.key)}
+              className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
+                selectedKey === sec.key
+                  ? 'bg-khair-deepForest text-white shadow-sm'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              <span>{sec.label}</span>
+              {!vis && <EyeOff className="w-3 h-3 opacity-70" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Language & Save Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-gray-200 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
           <Globe className="w-4 h-4 text-khair-goldDark" />
           <span className="text-xs font-bold text-gray-700">Content Language:</span>
           {(['en', 'hi', 'ar'] as Locale[]).map((loc) => (
@@ -107,101 +155,111 @@ export default function HomepageCmsClient({ initialSections }: Props) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen disabled:opacity-50 rounded-xl shadow-sm transition-colors cursor-pointer"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+          <span>{saving ? 'Saving...' : `Save (${activeLang.toUpperCase()})`}</span>
         </button>
       </div>
 
       {savedNotice && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" />
+          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
           <span>{savedNotice}</span>
         </div>
       )}
 
       {errorNotice && (
         <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{errorNotice}</span>
         </div>
       )}
 
-      {/* Hero Section Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-6">
         <div className="flex items-center justify-between border-b border-gray-100 pb-3">
           <div>
             <span className="text-[10px] font-bold tracking-widest uppercase text-khair-botanical">
-              SECTION 01
+              HOMEPAGE SECTION
             </span>
             <h3 className="font-serif text-xl font-bold text-khair-deepForest">
-              Hero Banner & Integrative Healthcare Showcase
+              {currentMeta.label}
             </h3>
           </div>
-          <span className="px-2.5 py-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">
-            Visible
-          </span>
+          <button
+            type="button"
+            onClick={() => updateField('is_visible', !current.is_visible, true)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-full cursor-pointer ${
+              current.is_visible ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'
+            }`}
+          >
+            {current.is_visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            <span>{current.is_visible ? 'Visible' : 'Hidden'}</span>
+          </button>
         </div>
 
         <div className="space-y-6">
-          {/* Desktop + Mobile Hero Banners — side by side */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Desktop */}
-            <div className="bg-khair-warmIvory/30 p-4 rounded-2xl border border-khair-softBeige/80">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-0.5 text-[10px] font-bold bg-khair-deepForest/10 text-khair-deepForest rounded-full uppercase tracking-wider">Desktop</span>
-                <span className="text-[10px] text-gray-400">≥ 768px</span>
+          {currentMeta.hasImages && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-khair-warmIvory/30 p-4 rounded-2xl border border-khair-softBeige/80">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="px-2 py-0.5 text-[10px] font-bold bg-khair-deepForest/10 text-khair-deepForest rounded-full uppercase tracking-wider">
+                    Desktop
+                  </span>
+                  <span className="text-[10px] text-gray-400">≥ 768px</span>
+                </div>
+                <ImageDropzone
+                  value={current.image_url}
+                  onChange={(url) => updateField('image_url', url, true)}
+                  folder="khair/homepage"
+                  label="Hero Banner — Desktop"
+                  aspectRatio="landscape"
+                  hint="1920×1080px landscape recommended"
+                />
               </div>
-              <ImageDropzone
-                value={hero.image_url || ''}
-                onChange={(url) => handleHeroChange('image_url', url)}
-                folder="khair/homepage"
-                label="Hero Banner — Desktop"
-                aspectRatio="landscape"
-                hint="1920×1080px landscape recommended"
-                className="[&_.aspect-\\[16\\/10\\]]:min-h-[120px]"
-              />
-            </div>
 
-            {/* Mobile */}
-            <div className="bg-khair-warmIvory/30 p-4 rounded-2xl border border-khair-softBeige/80">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-0.5 text-[10px] font-bold bg-khair-botanical/15 text-khair-botanical rounded-full uppercase tracking-wider">Mobile</span>
-                <span className="text-[10px] text-gray-400">&lt; 768px • falls back to desktop</span>
+              <div className="bg-khair-warmIvory/30 p-4 rounded-2xl border border-khair-softBeige/80">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="px-2 py-0.5 text-[10px] font-bold bg-khair-botanical/15 text-khair-botanical rounded-full uppercase tracking-wider">
+                    Mobile
+                  </span>
+                  <span className="text-[10px] text-gray-400">&lt; 768px • falls back to desktop</span>
+                </div>
+                <ImageDropzone
+                  value={current.mobile_image_url}
+                  onChange={(url) => updateField('mobile_image_url', url, true)}
+                  folder="khair/homepage"
+                  label="Hero Banner — Mobile"
+                  aspectRatio="square"
+                  hint="768×900px portrait recommended"
+                />
               </div>
-              <ImageDropzone
-                value={hero.mobile_image_url || ''}
-                onChange={(url) => handleHeroChange('mobile_image_url', url)}
-                folder="khair/homepage"
-                label="Hero Banner — Mobile"
-                aspectRatio="square"
-                hint="768×900px portrait recommended"
-              />
             </div>
-          </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Hero Tagline / Subtitle ({activeLang.toUpperCase()})
+                Badge / Subtitle ({activeLang.toUpperCase()})
               </label>
               <input
                 type="text"
-                value={hero.subtitle || ''}
-                onChange={(e) => handleHeroChange('subtitle', e.target.value)}
+                dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
+                value={current.subtitle}
+                onChange={(e) => updateField('subtitle', e.target.value)}
                 className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Hero Main Headline ({activeLang.toUpperCase()})
+                Main Headline ({activeLang.toUpperCase()})
               </label>
               <input
                 type="text"
-                value={hero.title || ''}
-                onChange={(e) => handleHeroChange('title', e.target.value)}
+                dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
+                value={current.title}
+                onChange={(e) => updateField('title', e.target.value)}
                 className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none font-serif text-base"
               />
             </div>
@@ -209,12 +267,13 @@ export default function HomepageCmsClient({ initialSections }: Props) {
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Hero Supporting Description ({activeLang.toUpperCase()})
+              Supporting Description ({activeLang.toUpperCase()})
             </label>
             <textarea
               rows={3}
-              value={hero.description || ''}
-              onChange={(e) => handleHeroChange('description', e.target.value)}
+              dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
+              value={current.description}
+              onChange={(e) => updateField('description', e.target.value)}
               className="w-full px-3.5 py-2 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
             />
           </div>
@@ -222,30 +281,31 @@ export default function HomepageCmsClient({ initialSections }: Props) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Primary CTA Button Label
+                Primary CTA Label ({activeLang.toUpperCase()})
               </label>
               <input
                 type="text"
-                value={hero.cta_label || ''}
-                onChange={(e) => handleHeroChange('cta_label', e.target.value)}
+                dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
+                value={current.cta_label}
+                onChange={(e) => updateField('cta_label', e.target.value)}
                 className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Primary CTA Link
+                Primary CTA Link (locale auto-prefixed)
               </label>
               <input
                 type="text"
-                value={hero.cta_link || ''}
-                onChange={(e) => handleHeroChange('cta_link', e.target.value)}
+                value={current.cta_link}
+                onChange={(e) => updateField('cta_link', e.target.value)}
+                placeholder="/contact#book-appointment"
                 className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none font-mono"
               />
             </div>
           </div>
         </div>
       </div>
-
     </form>
   );
 }

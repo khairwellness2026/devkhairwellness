@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -18,17 +19,24 @@ import {
   LogOut,
   ExternalLink,
 } from 'lucide-react';
+import { UserRole } from '@/types';
 
 interface SidebarProps {
-  userRole?: string;
-  userEmail?: string;
+  userRole: UserRole;
+  userEmail: string;
 }
 
-export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'admin@khair.in' }: SidebarProps) {
+export default function AdminSidebar({ userRole, userEmail }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const navItems = [
+  const navItems: Array<{
+    label: string;
+    href: string;
+    icon: any;
+    badge?: string;
+    roles?: UserRole[];
+  }> = [
     { label: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard },
     { label: 'Homepage CMS', href: '/admin/homepage', icon: Home },
     { label: 'Page CMS', href: '/admin/pages', icon: FileText },
@@ -38,10 +46,10 @@ export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'ad
     { label: 'Appointments', href: '/admin/appointments', icon: CalendarCheck, badge: 'Live' },
     { label: 'Contact Enquiries', href: '/admin/enquiries', icon: Mail },
     { label: 'Media Library', href: '/admin/media', icon: FolderOpen },
-    { label: 'Website Settings', href: '/admin/settings', icon: Settings },
+    { label: 'Website Settings', href: '/admin/settings', icon: Settings, roles: ['SUPER_ADMIN', 'ADMIN'] },
     { label: 'SEO Management', href: '/admin/seo', icon: Search },
-    { label: 'Users & Roles', href: '/admin/users', icon: ShieldCheck, superOnly: true },
-    { label: 'Activity Logs', href: '/admin/logs', icon: History },
+    { label: 'Users & Roles', href: '/admin/users', icon: ShieldCheck, roles: ['SUPER_ADMIN'] },
+    { label: 'Activity Logs', href: '/admin/logs', icon: History, roles: ['SUPER_ADMIN', 'ADMIN'] },
   ];
 
   const handleLogout = async () => {
@@ -49,13 +57,13 @@ export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'ad
       await fetch('/api/admin/logout', { method: 'POST' });
     } catch {}
     router.push('/admin/login');
+    router.refresh();
   };
 
   return (
-    <aside className="w-64 bg-khair-deepForest text-white flex flex-col justify-between flex-shrink-0 min-h-screen border-r border-khair-gold/20 shadow-xl">
+    <aside className="w-full md:w-64 bg-khair-deepForest text-white flex flex-col justify-between flex-shrink-0 md:min-h-screen border-r border-khair-gold/20 shadow-xl">
       <div>
-        {/* Brand Header */}
-        <div className="p-6 border-b border-white/10 flex items-center gap-3">
+        <div className="p-5 sm:p-6 border-b border-white/10 flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-khair-gold/20 border border-khair-gold/40 flex items-center justify-center flex-shrink-0">
             <ShieldCheck className="w-5 h-5 text-khair-goldLight" />
           </div>
@@ -69,7 +77,6 @@ export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'ad
           </div>
         </div>
 
-        {/* User Card */}
         <div className="px-6 py-4 bg-white/5 border-b border-white/5 flex items-center justify-between">
           <div className="overflow-hidden">
             <p className="text-xs font-semibold text-white truncate">{userEmail}</p>
@@ -80,6 +87,7 @@ export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'ad
           <a
             href="/en"
             target="_blank"
+            rel="noopener noreferrer"
             title="View Live Website"
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-khair-goldLight transition-colors"
           >
@@ -87,16 +95,15 @@ export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'ad
           </a>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]">
+        <nav className="p-4 space-y-1 overflow-y-auto md:max-h-[calc(100vh-230px)]">
           {navItems.map((item) => {
-            if (item.superOnly && userRole !== 'SUPER_ADMIN') return null;
+            if (item.roles && !item.roles.includes(userRole)) return null;
 
             const isActive = pathname === item.href;
             const Icon = item.icon;
 
             return (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
@@ -114,18 +121,17 @@ export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'ad
                     {item.badge}
                   </span>
                 )}
-              </a>
+              </Link>
             );
           })}
         </nav>
       </div>
 
-      {/* Logout Footer */}
       <div className="p-4 border-t border-white/10">
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-red-300 hover:bg-red-500/20 hover:text-red-200 transition-colors"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-red-300 hover:bg-red-500/20 hover:text-red-200 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Sign Out</span>
@@ -134,4 +140,3 @@ export default function AdminSidebar({ userRole = 'SUPER_ADMIN', userEmail = 'ad
     </aside>
   );
 }
-

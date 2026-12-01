@@ -1,11 +1,16 @@
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
+import { requireAdmin } from '@/lib/auth/admin';
 import MediaLibraryClient from './MediaLibraryClient';
 
-export default function AdminMediaPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function AdminMediaPage() {
+  const session = await requireAdmin();
+
   return (
-    <div className="flex w-full min-h-screen bg-gray-50">
-      <AdminSidebar userRole="SUPER_ADMIN" userEmail="admin@khair.in" />
+    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+      <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
@@ -14,10 +19,9 @@ export default function AdminMediaPage() {
         />
 
         <div className="p-6 sm:p-8 max-w-7xl">
-          <MediaLibraryClient />
+          <MediaLibraryClient canDelete={session.role === 'SUPER_ADMIN' || session.role === 'ADMIN'} />
         </div>
       </div>
     </div>
   );
 }
-

@@ -1,17 +1,34 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ContactSubmission, SubmissionStatus } from '@/types';
-import { Search, Mail, Phone, Trash2, CheckCircle2, Archive, X } from 'lucide-react';
+import { Search, Trash2, CheckCircle2, AlertCircle, X } from 'lucide-react';
 
 export default function EnquiriesTableClient({
   initialSubmissions,
+  canDelete = false,
 }: {
   initialSubmissions: ContactSubmission[];
+  canDelete?: boolean;
 }) {
   const [submissions, setSubmissions] = useState<ContactSubmission[]>(initialSubmissions);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<ContactSubmission | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+
+  const showToast = (type: 'success' | 'error', msg: string) => {
+    setToast({ type, msg });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelected(null);
+    };
+    if (selected) window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selected]);
 
   const filtered = submissions.filter(
     (s) =>
@@ -21,25 +38,79 @@ export default function EnquiriesTableClient({
   );
 
   const updateStatus = async (id: string, status: SubmissionStatus) => {
-    setSubmissions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status } : s))
-    );
+    if (busyId) return;
+    setBusyId(id);
+    const prev = submissions;
+    const prevSelected = selected;
+
+    setSubmissions((cur) => cur.map((s) => (s.id === id ? { ...s, status } : s)));
     if (selected && selected.id === id) {
       setSelected({ ...selected, status });
+    }
+
+    try {
+      const res = await fetch(`/api/contact/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update enquiry status');
+      showToast('success', `Enquiry marked as "${status}".`);
+    } catch (err: any) {
+      setSubmissions(prev);
+      setSelected(prevSelected);
+      showToast('error', err.message || 'Status update failed.');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const deleteSubmission = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this enquiry?')) return;
-    setSubmissions((prev) => prev.filter((s) => s.id !== id));
+    if (!canDelete || busyId) return;
+    if (!confirm('Are you sure you want to permanently delete this enquiry?')) return;
+
+    setBusyId(id);
+    const prev = submissions;
+    setSubmissions((cur) => cur.filter((s) => s.id !== id));
     if (selected && selected.id === id) setSelected(null);
+
+    try {
+      const res = await fetch(`/api/contact/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete enquiry');
+      showToast('success', 'Enquiry permanently deleted.');
+    } catch (err: any) {
+      setSubmissions(prev);
+      showToast('error', err.message || 'Delete failed.');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
     <div className="space-y-6">
-      
-      {/* Search */}
-      <div className="bg-white p-4 rounded-3xl border border-gray-200 shadow-xs flex items-center justify-between">
+      {toast && (
+        <div
+          className={`fixed top-5 right-5 z-[100] flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold border ${
+            toast.type === 'success'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : 'bg-red-50 text-red-800 border-red-200'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0" />
+          )}
+          <span>{toast.msg}</span>
+          <button type="button" onClick={() => setToast(null)} className="ml-2 text-gray-400 hover:text-gray-600">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white p-4 rounded-3xl border border-gray-200 shadow-sm flex items-center justify-between">
         <div className="relative w-full max-w-sm">
           <input
             type="text"
@@ -52,8 +123,7 @@ export default function EnquiriesTableClient({
         </div>
       </div>
 
-      {/* Enquiries Table */}
-      <div className="bg-white rounded-3xl border border-gray-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-gray-50/75 border-b border-gray-100 text-gray-500">
@@ -76,9 +146,7 @@ export default function EnquiriesTableClient({
                     <td className="py-3.5 px-4 text-gray-700 font-medium">
                       {sub.subject || 'General Enquiry'}
                     </td>
-                    <td className="py-3.5 px-4 text-gray-500 max-w-xs truncate">
-                      {sub.message}
-                    </td>
+                    <td className="py-3.5 px-4 text-gray-500 max-w-xs truncate">{sub.message}</td>
                     <td className="py-3.5 px-4">
                       <span
                         className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
@@ -96,18 +164,22 @@ export default function EnquiriesTableClient({
                       <button
                         type="button"
                         onClick={() => setSelected(sub)}
-                        className="px-3 py-1.5 text-[11px] font-semibold text-khair-deepForest bg-khair-warmIvory rounded-lg border border-khair-gold/30 hover:bg-khair-softBeige"
+                        className="px-3 py-1.5 text-[11px] font-semibold text-khair-deepForest bg-khair-warmIvory rounded-lg border border-khair-gold/30 hover:bg-khair-softBeige cursor-pointer"
                       >
                         View
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteSubmission(sub.id)}
-                        className="p-1.5 text-gray-400 hover:text-red-500"
-                        title="Delete"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          disabled={busyId === sub.id}
+                          onClick={() => deleteSubmission(sub.id)}
+                          className="p-1.5 text-gray-400 hover:text-red-500 cursor-pointer disabled:opacity-40"
+                          title="Delete"
+                          aria-label="Delete enquiry"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -123,10 +195,17 @@ export default function EnquiriesTableClient({
         </div>
       </div>
 
-      {/* Enquiry Detail Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-6 shadow-2xl border border-khair-gold/30">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelected(null)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-6 shadow-2xl border border-khair-gold/30"
+          >
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
                 <span className="text-[10px] font-bold tracking-widest uppercase text-khair-botanical">
@@ -139,7 +218,8 @@ export default function EnquiriesTableClient({
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="p-1 text-gray-400 hover:text-gray-600"
+                aria-label="Close modal"
+                className="p-1 text-gray-400 hover:text-gray-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -176,8 +256,9 @@ export default function EnquiriesTableClient({
                     <button
                       key={st}
                       type="button"
+                      disabled={busyId === selected.id}
                       onClick={() => updateStatus(selected.id, st)}
-                      className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer disabled:opacity-50 ${
                         selected.status === st
                           ? 'bg-khair-deepForest text-white border-khair-deepForest'
                           : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
@@ -194,7 +275,7 @@ export default function EnquiriesTableClient({
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="px-5 py-2 text-xs font-bold text-white bg-khair-deepForest rounded-xl"
+                className="px-5 py-2 text-xs font-bold text-white bg-khair-deepForest rounded-xl cursor-pointer"
               >
                 Close
               </button>
@@ -202,8 +283,6 @@ export default function EnquiriesTableClient({
           </div>
         </div>
       )}
-
     </div>
   );
 }
-

@@ -1,52 +1,53 @@
 import { MetadataRoute } from 'next';
 import { LOCALES } from '@/lib/i18n/config';
+import { getDepartments, getDoctors } from '@/services/contentService';
+
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://khair.in';
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://khair.in').replace(/\/$/, '');
 
-  const coreRoutes = ['', '/about', '/departments', '/doctors', '/gallery', '/contact', '/privacy-policy', '/terms-of-service'];
-  const departmentSlugs = [
-    'ayurveda-treatments',
-    'physiotherapy-rehabilitation',
-    'naturopathy-yoga',
-    'lifestyle-clinic',
-    'advanced-ano-rectal-clinic',
-    'occupational-therapy',
+  const coreRoutes = [
+    '',
+    '/about',
+    '/departments',
+    '/doctors',
+    '/gallery',
+    '/contact',
+    '/privacy-policy',
+    '/terms-of-service',
   ];
 
-  const doctorSlugs = ['dr-ahmed-k', 'dr-nisha-p', 'dr-farhan-m'];
+  const [departments, doctors] = await Promise.all([
+    getDepartments('en').catch(() => []),
+    getDoctors('en').catch(() => []),
+  ]);
 
+  const dynamicPaths = [
+    ...departments.map((d) => `/departments/${d.slug}`),
+    ...doctors.map((d) => `/doctors/${d.slug}`),
+  ];
+
+  const allPaths = [...coreRoutes, ...dynamicPaths];
   const sitemapEntries: MetadataRoute.Sitemap = [];
+  const now = new Date();
 
-  for (const locale of LOCALES) {
-    for (const route of coreRoutes) {
+  for (const route of allPaths) {
+    const languages: Record<string, string> = {};
+    for (const loc of LOCALES) {
+      languages[loc] = `${baseUrl}/${loc}${route}`;
+    }
+
+    for (const locale of LOCALES) {
       sitemapEntries.push({
         url: `${baseUrl}/${locale}${route}`,
-        lastModified: new Date(),
+        lastModified: now,
         changeFrequency: route === '' ? 'daily' : 'weekly',
-        priority: route === '' ? 1.0 : 0.8,
-      });
-    }
-
-    for (const slug of departmentSlugs) {
-      sitemapEntries.push({
-        url: `${baseUrl}/${locale}/departments/${slug}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 0.9,
-      });
-    }
-
-    for (const slug of doctorSlugs) {
-      sitemapEntries.push({
-        url: `${baseUrl}/${locale}/doctors/${slug}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 0.8,
+        priority: route === '' ? 1.0 : route.startsWith('/departments/') ? 0.9 : 0.8,
+        alternates: { languages },
       });
     }
   }
 
   return sitemapEntries;
 }
-

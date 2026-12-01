@@ -2,54 +2,81 @@
 
 import { useState } from 'react';
 import { SiteSettings } from '@/types';
-import { Save, CheckCircle2 } from 'lucide-react';
+import { Save, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function SettingsClient({ initialSettings }: { initialSettings: SiteSettings | null }) {
   const [form, setForm] = useState({
+    id: initialSettings?.id,
     site_name: initialSettings?.site_name || 'KHAIR International',
     tagline: initialSettings?.tagline || 'Your Journey Back to Wellbeing',
-    sub_tagline: initialSettings?.sub_tagline || 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
-    phone_primary: initialSettings?.phone_primary || '+91 94473 60670',
+    sub_tagline:
+      initialSettings?.sub_tagline || 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
+    phone_primary: initialSettings?.phone_primary || '+91 94473 60870',
     phone_secondary: initialSettings?.phone_secondary || '+91 90204 69647',
-    whatsapp_number: initialSettings?.whatsapp_number || '+91 94473 60670',
+    whatsapp_number: initialSettings?.whatsapp_number || '+91 94473 60870',
     email: initialSettings?.email || 'info@khair.in',
     address_line: initialSettings?.address_line || 'Kondotty / Kottakkal, Malappuram, Kerala, India',
     location_details: initialSettings?.location_details || 'Close to Calicut International Airport',
-    google_maps_url: initialSettings?.google_maps_url || 'https://maps.google.com/?q=Kottakkal+Malappuram+Kerala',
+    google_maps_url:
+      initialSettings?.google_maps_url || 'https://maps.google.com/?q=Kottakkal+Malappuram+Kerala',
     footer_text: initialSettings?.footer_text || '© 2026 KHAIR Healthcare Centre. All Rights Reserved.',
     logo_url: initialSettings?.logo_url || '',
     emblem_url: initialSettings?.emblem_url || '',
   });
 
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setSaving(true);
+    setSaved(false);
+    setError(null);
+
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to save settings');
+      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 4000);
+    } catch (err: any) {
+      setError(err.message || 'Could not update website settings.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      
       {saved && (
         <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" />
-          <span>Website settings updated successfully.</span>
+          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          <span>Website settings saved to Supabase and live site cache refreshed.</span>
         </div>
       )}
 
-      {/* Identity & Taglines */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-xs space-y-4">
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-4">
         <h3 className="font-serif text-lg font-bold text-khair-deepForest border-b border-gray-100 pb-2">
-          Brand Identity & Titles
+          Brand Identity &amp; Titles
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Site Title *
-            </label>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Site Title *</label>
             <input
               type="text"
               required
@@ -59,9 +86,7 @@ export default function SettingsClient({ initialSettings }: { initialSettings: S
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Tagline
-            </label>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Tagline</label>
             <input
               type="text"
               value={form.tagline}
@@ -82,19 +107,26 @@ export default function SettingsClient({ initialSettings }: { initialSettings: S
             className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
           />
         </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 mb-1">Footer Copyright</label>
+          <input
+            type="text"
+            value={form.footer_text}
+            onChange={(e) => setForm({ ...form, footer_text: e.target.value })}
+            className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
+          />
+        </div>
       </div>
 
-      {/* Official Contacts & Numbers */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-xs space-y-4">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-4">
         <h3 className="font-serif text-lg font-bold text-khair-deepForest border-b border-gray-100 pb-2">
           Verified Contact Information
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Primary Phone *
-            </label>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Primary Phone *</label>
             <input
               type="text"
               required
@@ -104,9 +136,7 @@ export default function SettingsClient({ initialSettings }: { initialSettings: S
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Secondary Phone
-            </label>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Secondary Phone</label>
             <input
               type="text"
               value={form.phone_secondary}
@@ -146,7 +176,7 @@ export default function SettingsClient({ initialSettings }: { initialSettings: S
               Google Maps Location Link
             </label>
             <input
-              type="text"
+              type="url"
               value={form.google_maps_url}
               onChange={(e) => setForm({ ...form, google_maps_url: e.target.value })}
               className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
@@ -169,7 +199,7 @@ export default function SettingsClient({ initialSettings }: { initialSettings: S
 
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1">
-            Location & Accessibility Details
+            Location &amp; Accessibility Details
           </label>
           <textarea
             rows={2}
@@ -183,14 +213,13 @@ export default function SettingsClient({ initialSettings }: { initialSettings: S
       <div className="flex justify-end">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl shadow-md transition-all cursor-pointer"
+          disabled={saving}
+          className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen disabled:opacity-60 rounded-xl shadow-md transition-all cursor-pointer"
         >
-          <Save className="w-4 h-4" />
-          <span>Save Settings</span>
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          <span>{saving ? 'Saving...' : 'Save Settings'}</span>
         </button>
       </div>
-
     </form>
   );
 }
-

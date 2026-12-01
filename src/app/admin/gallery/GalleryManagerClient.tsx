@@ -1,21 +1,25 @@
 'use client';
 
-import { useState } from 'react';
-import { GalleryImage, GalleryCategory } from '@/types';
-import { Plus, Edit3, Trash2, Eye, EyeOff, Image as ImageIcon, Save, X, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { GalleryImage, GalleryCategory, Locale } from '@/types';
+import { Plus, Edit3, Trash2, Eye, EyeOff, Image as ImageIcon, Save, X, Globe, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import ImageDropzone from '@/components/admin/ImageDropzone';
 
 interface Props {
-  initialImages: GalleryImage[];
+  initialByLocale: Record<Locale, GalleryImage[]>;
   categories: GalleryCategory[];
+  canDelete?: boolean;
 }
 
-export default function GalleryManagerClient({ initialImages, categories }: Props) {
-  const [images, setImages] = useState<GalleryImage[]>(initialImages);
+export default function GalleryManagerClient({ initialByLocale, categories, canDelete = false }: Props) {
+  const [byLocale, setByLocale] = useState<Record<Locale, GalleryImage[]>>(initialByLocale);
   const [editingImage, setEditingImage] = useState<GalleryImage | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [activeLang, setActiveLang] = useState<Locale>('en');
   const [saving, setSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     title: '',
@@ -26,16 +30,46 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
     is_published: true,
   });
 
-  const startEdit = (img: GalleryImage) => {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEditingImage(null);
+        setIsCreating(false);
+      }
+    };
+    if (editingImage) window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editingImage]);
+
+  const images = byLocale.en;
+
+  const startEdit = (img: GalleryImage, creating = false) => {
+    setIsCreating(creating);
     setEditingImage(img);
+    setActiveLang('en');
+    setModalError(null);
     setForm({
-      title: img.title,
+      title: img.title || '',
       caption: img.caption || '',
-      alt_text: img.alt_text,
+      alt_text: img.alt_text || '',
       category_id: img.category_id || '',
-      image_url: img.image_url,
-      is_published: img.is_published,
+      image_url: img.image_url || '',
+      is_published: img.is_published !== false,
     });
+  };
+
+  const switchLanguage = (targetLocale: Locale) => {
+    setActiveLang(targetLocale);
+    if (!editingImage || isCreating) return;
+    const match = byLocale[targetLocale]?.find((i) => i.id === editingImage.id);
+    if (match) {
+      setForm((prev) => ({
+        ...prev,
+        title: match.title || '',
+        caption: match.caption || '',
+        alt_text: match.alt_text || '',
+      }));
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -43,26 +77,16 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
     if (!editingImage) return;
 
     if (!form.image_url) {
-      setErrorNotice('Please upload or provide an image for the gallery item.');
+      setModalError('Please upload or provide an image URL for the gallery item.');
       return;
     }
 
     setSaving(true);
     setSaveNotice(null);
     setErrorNotice(null);
+    setModalError(null);
 
     const cat = categories.find((c) => c.id === form.category_id);
-
-    const updated: GalleryImage = {
-      ...editingImage,
-      title: form.title,
-      caption: form.caption,
-      alt_text: form.alt_text,
-      category_id: form.category_id,
-      category_name: cat?.name,
-      image_url: form.image_url,
-      is_published: form.is_published,
-    };
 
     try {
       const res = await fetch('/api/admin/content/update', {
@@ -71,15 +95,15 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
         body: JSON.stringify({
           type: 'gallery_image',
           payload: {
-            id: updated.id,
-            category_id: updated.category_id,
-            image_url: updated.image_url,
-            sort_order: updated.sort_order,
-            is_published: updated.is_published,
-            locale: 'en',
-            title: updated.title,
-            caption: updated.caption,
-            alt_text: updated.alt_text,
+            id: isCreating ? undefined : editingImage.id,
+            category_id: form.category_id || null,
+            image_url: form.image_url,
+            sort_order: editingImage.sort_order || images.length + 1,
+            is_published: form.is_published,
+            locale: activeLang,
+            title: form.title.trim(),
+            caption: form.caption.trim(),
+            alt_text: form.alt_text.trim() || form.title.trim(),
           },
         }),
       });
@@ -87,10 +111,48 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save gallery item');
 
-      setImages(images.map((i) => (i.id === updated.id ? updated : i)));
-      setSaveNotice(`Gallery photo "${updated.title}" saved to Supabase.`);
+      const realId = data.id || editingImage.id;
+      const updated: GalleryImage = {
+        ...editingImage,
+        id: realId,
+        title: form.title.trim(),
+        caption: form.caption.trim(),
+        alt_text: form.alt_text.trim() || form.title.trim(),
+        category_id: form.category_id,
+        category_name: cat?.name,
+        image_url: form.image_url,
+        is_published: form.is_published,
+      };
+
+      setByLocale((prev) => {
+        const next = { ...prev };
+        for (const loc of ['en', 'hi', 'ar'] as Locale[]) {
+          const list = [...(next[loc] || [])];
+          const idx = list.findIndex((i) => i.id === realId);
+          if (idx >= 0) {
+            list[idx] =
+              loc === activeLang
+                ? updated
+                : {
+                    ...list[idx],
+                    category_id: updated.category_id,
+                    category_name: updated.category_name,
+                    image_url: updated.image_url,
+                    is_published: updated.is_published,
+                  };
+          } else {
+            list.unshift(updated);
+          }
+          next[loc] = list;
+        }
+        return next;
+      });
+
+      setSaveNotice(`Gallery photo "${updated.title}" (${activeLang.toUpperCase()}) saved.`);
       setEditingImage(null);
+      setIsCreating(false);
     } catch (err: any) {
+      setModalError(err.message || 'Error saving gallery image');
       setErrorNotice(err.message || 'Error saving gallery image');
     } finally {
       setSaving(false);
@@ -98,39 +160,91 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
     }
   };
 
-  const togglePublish = (id: string) => {
-    setImages(images.map((i) => (i.id === id ? { ...i, is_published: !i.is_published } : i)));
+  const togglePublish = async (img: GalleryImage) => {
+    const nextState = !img.is_published;
+    const prev = byLocale;
+
+    setByLocale((cur) => {
+      const next = { ...cur };
+      for (const loc of ['en', 'hi', 'ar'] as Locale[]) {
+        next[loc] = next[loc].map((i) =>
+          i.id === img.id ? { ...i, is_published: nextState } : i
+        );
+      }
+      return next;
+    });
+
+    try {
+      const res = await fetch('/api/admin/content/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'toggle_publish',
+          payload: { entity: 'gallery_image', id: img.id, is_published: nextState },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Status update failed');
+      setSaveNotice(`"${img.title}" is now ${nextState ? 'Published' : 'Hidden'}.`);
+    } catch (err: any) {
+      setByLocale(prev);
+      setErrorNotice(err.message || 'Failed to update visibility.');
+    }
+  };
+
+  const handleDelete = async (img: GalleryImage) => {
+    if (!canDelete) return;
+    if (!confirm(`Permanently delete gallery image "${img.title}"?`)) return;
+
+    const prev = byLocale;
+    setByLocale((cur) => ({
+      en: cur.en.filter((i) => i.id !== img.id),
+      hi: cur.hi.filter((i) => i.id !== img.id),
+      ar: cur.ar.filter((i) => i.id !== img.id),
+    }));
+
+    try {
+      const res = await fetch('/api/admin/content/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entity: 'gallery_image', id: img.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      setSaveNotice(`Gallery photo "${img.title}" deleted.`);
+    } catch (err: any) {
+      setByLocale(prev);
+      setErrorNotice(err.message || 'Could not delete gallery photo.');
+    }
   };
 
   return (
     <div className="space-y-6">
-      
-      {/* Top Bar */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-3xl border border-gray-200 shadow-xs">
+      <div className="flex items-center justify-between bg-white p-4 rounded-3xl border border-gray-200 shadow-sm">
         <div className="flex items-center gap-3">
           <ImageIcon className="w-5 h-5 text-khair-botanical" />
           <span className="font-serif text-lg font-bold text-khair-deepForest">
-            Active Gallery Items ({images.length})
+            Gallery Items ({images.length})
           </span>
         </div>
 
         <button
           type="button"
-          onClick={() => {
-            const newId = `gal-${Date.now()}`;
-            const newImg: GalleryImage = {
-              id: newId,
-              title: 'New Centre Photo',
-              caption: 'Therapeutic and healing space at KHAIR.',
-              alt_text: 'KHAIR Centre Photo',
-              image_url: '',
-              sort_order: images.length + 1,
-              is_published: true,
-            };
-            setImages([newImg, ...images]);
-            startEdit(newImg);
-          }}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl shadow-xs transition-colors cursor-pointer"
+          onClick={() =>
+            startEdit(
+              {
+                id: '',
+                title: '',
+                caption: '',
+                alt_text: '',
+                image_url: '',
+                sort_order: images.length + 1,
+                is_published: true,
+              },
+              true
+            )
+          }
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl shadow-sm transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add Gallery Image</span>
@@ -139,26 +253,27 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
 
       {saveNotice && (
         <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" />
+          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
           <span>{saveNotice}</span>
         </div>
       )}
 
       {errorNotice && (
         <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{errorNotice}</span>
         </div>
       )}
 
-      {/* Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {images.map((img) => (
           <div
             key={img.id}
-            className="group bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+            className={`group bg-white rounded-3xl overflow-hidden border shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
+              img.is_published ? 'border-gray-200' : 'border-amber-200'
+            }`}
           >
-            <div className="relative aspect-4/3 bg-gray-100 overflow-hidden">
+            <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
               {img.image_url ? (
                 <img
                   src={img.image_url}
@@ -171,7 +286,7 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
                 </div>
               )}
               {img.category_name && (
-                <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold rounded-full bg-black/60 text-white backdrop-blur-xs">
+                <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold rounded-full bg-black/60 text-white backdrop-blur-sm">
                   {img.category_name}
                 </span>
               )}
@@ -190,8 +305,8 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
               <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => togglePublish(img.id)}
-                  className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                  onClick={() => togglePublish(img)}
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer ${
                     img.is_published ? 'text-emerald-600' : 'text-gray-400'
                   }`}
                 >
@@ -202,24 +317,22 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => startEdit(img)}
-                    className="p-1.5 text-gray-400 hover:text-khair-deepForest hover:bg-gray-100 rounded-lg"
-                    title="Edit & replace image"
+                    onClick={() => startEdit(img, false)}
+                    className="p-1.5 text-gray-400 hover:text-khair-deepForest hover:bg-gray-100 rounded-lg cursor-pointer"
+                    title="Edit & localize"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (confirm(`Remove "${img.title}"?`)) {
-                        setImages(images.filter((i) => i.id !== img.id));
-                      }
-                    }}
-                    className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg"
-                    title="Delete image"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(img)}
+                      className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                      title="Delete image"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -227,37 +340,75 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
         ))}
       </div>
 
-      {/* Edit Gallery Image Modal */}
       {editingImage && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-6 shadow-2xl border border-khair-gold/30">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => {
+            setEditingImage(null);
+            setIsCreating(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-6 shadow-2xl border border-khair-gold/30"
+          >
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
                 <span className="text-[10px] font-bold tracking-widest uppercase text-khair-botanical">
                   GALLERY CMS
                 </span>
                 <h3 className="font-serif text-xl font-bold text-khair-deepForest">
-                  Upload & Edit Gallery Image
+                  {isCreating ? 'Add Gallery Image' : 'Edit Gallery Image'}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setEditingImage(null)}
-                className="p-1 text-gray-400 hover:text-gray-600"
+                onClick={() => {
+                  setEditingImage(null);
+                  setIsCreating(false);
+                }}
+                className="p-1 text-gray-400 hover:text-gray-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
+            {!isCreating && (
+              <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
+                <Globe className="w-4 h-4 text-khair-goldDark" />
+                {(['en', 'hi', 'ar'] as Locale[]).map((loc) => (
+                  <button
+                    key={loc}
+                    type="button"
+                    onClick={() => switchLanguage(loc)}
+                    className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                      activeLang === loc
+                        ? 'bg-khair-deepForest text-white'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    {loc === 'en' ? 'English (en)' : loc === 'hi' ? 'हिन्दी (hi)' : 'العربية (ar)'}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {modalError && (
+              <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{modalError}</span>
+              </div>
+            )}
+
             <form onSubmit={handleSave} className="space-y-4">
-              
-              {/* Drag and drop gallery image */}
               <div className="bg-khair-warmIvory/30 p-4 rounded-2xl border border-khair-softBeige/80">
                 <ImageDropzone
                   value={form.image_url}
                   onChange={(url) => setForm({ ...form, image_url: url })}
                   folder="khair/gallery"
-                  label="Gallery Photo (Cloudinary Drag & Drop) *"
+                  label="Gallery Photo *"
                   aspectRatio="landscape"
                   hint="Drag & drop high-res facility, treatment or activity photo"
                 />
@@ -265,22 +416,21 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Photo Title *
+                  Photo Title ({activeLang.toUpperCase()}) *
                 </label>
                 <input
                   type="text"
                   required
+                  dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Category
-                  </label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Category</label>
                   <select
                     value={form.category_id}
                     onChange={(e) => setForm({ ...form, category_id: e.target.value })}
@@ -296,11 +446,12 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Alt Text (SEO) *
+                    Alt Text ({activeLang.toUpperCase()}) *
                   </label>
                   <input
                     type="text"
                     required
+                    dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
                     value={form.alt_text}
                     onChange={(e) => setForm({ ...form, alt_text: e.target.value })}
                     className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
@@ -310,10 +461,11 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Caption (Optional)
+                  Caption ({activeLang.toUpperCase()})
                 </label>
                 <textarea
                   rows={2}
+                  dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
                   value={form.caption}
                   onChange={(e) => setForm({ ...form, caption: e.target.value })}
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
@@ -323,12 +475,12 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
               <div className="flex items-center gap-2 pt-2">
                 <input
                   type="checkbox"
-                  id="pub-check"
+                  id="gal-pub-check"
                   checked={form.is_published}
                   onChange={(e) => setForm({ ...form, is_published: e.target.checked })}
                   className="rounded text-khair-deepForest focus:ring-khair-gold"
                 />
-                <label htmlFor="pub-check" className="text-xs font-semibold text-gray-700">
+                <label htmlFor="gal-pub-check" className="text-xs font-semibold text-gray-700">
                   Published in public gallery
                 </label>
               </div>
@@ -336,15 +488,18 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
               <div className="pt-4 border-t border-gray-100 flex justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setEditingImage(null)}
-                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl"
+                  onClick={() => {
+                    setEditingImage(null);
+                    setIsCreating(false);
+                  }}
+                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen disabled:opacity-50 rounded-xl shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen disabled:opacity-50 rounded-xl shadow-sm cursor-pointer"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                   <span>{saving ? 'Saving...' : 'Save Gallery Photo'}</span>
@@ -354,7 +509,6 @@ export default function GalleryManagerClient({ initialImages, categories }: Prop
           </div>
         </div>
       )}
-
     </div>
   );
 }

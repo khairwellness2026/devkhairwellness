@@ -1,29 +1,29 @@
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
-import { getPageContent } from '@/services/contentService';
+import { requireAdmin } from '@/lib/auth/admin';
+import { getAdminPagesByLocale } from '@/services/contentService';
 import PagesCmsClient from './PagesCmsClient';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminPagesCmsPage() {
-  const [aboutEn, contactEn] = await Promise.all([
-    getPageContent('about', 'en'),
-    getPageContent('contact', 'en'),
-  ]);
+  const session = await requireAdmin();
+  const pagesByLocale = await getAdminPagesByLocale();
 
   return (
-    <div className="flex w-full min-h-screen bg-gray-50">
-      <AdminSidebar userRole="SUPER_ADMIN" userEmail="admin@khair.in" />
+    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+      <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="Page Content & Translation CMS"
-          subtitle="Edit narrative pages (About Us, Contact, Privacy Policy, Terms) across all 3 languages"
+          subtitle="Edit About Us, Contact, Privacy Policy, and Terms of Service across English, Hindi, and Arabic"
         />
 
         <div className="p-6 sm:p-8 max-w-5xl">
-          <PagesCmsClient initialAbout={aboutEn} initialContact={contactEn} />
+          <PagesCmsClient initialPages={pagesByLocale} />
         </div>
       </div>
     </div>
   );
 }
-

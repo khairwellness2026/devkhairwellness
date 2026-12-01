@@ -7,7 +7,7 @@ interface WhyChooseProps {
   section?: HomepageSection;
 }
 
-export default function WhyChooseSection({ locale, section }: WhyChooseProps) {
+export default function WhyChooseSection({ section }: WhyChooseProps) {
   if (!section || !section.is_visible) {
     return null;
   }

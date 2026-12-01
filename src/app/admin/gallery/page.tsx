@@ -1,29 +1,37 @@
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
-import { getGalleryImages, getGalleryCategories } from '@/services/contentService';
+import { requireAdmin } from '@/lib/auth/admin';
+import { getAdminGalleryImagesByLocale, getGalleryCategories } from '@/services/contentService';
 import GalleryManagerClient from './GalleryManagerClient';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminGalleryPage() {
-  const [images, categories] = await Promise.all([
-    getGalleryImages('en'),
+  const session = await requireAdmin();
+
+  const [imagesByLocale, categories] = await Promise.all([
+    getAdminGalleryImagesByLocale(),
     getGalleryCategories('en'),
   ]);
 
   return (
-    <div className="flex w-full min-h-screen bg-gray-50">
-      <AdminSidebar userRole="SUPER_ADMIN" userEmail="admin@khair.in" />
+    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+      <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="Gallery & Visual Assets"
-          subtitle="Manage facilities photography, treatment room galleries, and captions"
+          subtitle="Manage facilities photography, treatment room galleries, and localized captions"
         />
 
         <div className="p-6 sm:p-8 max-w-7xl">
-          <GalleryManagerClient initialImages={images} categories={categories} />
+          <GalleryManagerClient
+            initialByLocale={imagesByLocale}
+            categories={categories}
+            canDelete={session.role === 'SUPER_ADMIN' || session.role === 'ADMIN'}
+          />
         </div>
       </div>
     </div>
   );
 }
-

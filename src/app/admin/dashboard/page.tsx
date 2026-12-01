@@ -1,31 +1,35 @@
+import Link from 'next/link';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
+import { requireAdmin } from '@/lib/auth/admin';
 import { getAppointments } from '@/services/appointmentService';
 import { getContactSubmissions } from '@/services/enquiryService';
-import { getDepartments, getDoctors, getGalleryImages } from '@/services/contentService';
 import {
-  CalendarCheck,
-  Users,
-  Building2,
-  Image as ImageIcon,
-  Mail,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-} from 'lucide-react';
+  getAdminDepartmentsByLocale,
+  getAdminDoctorsByLocale,
+  getAdminGalleryImagesByLocale,
+} from '@/services/contentService';
+import { CalendarCheck, Users, Building2, Mail, ArrowRight } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
-  const [appointments, submissions, departments, doctors, galleryImages] = await Promise.all([
+  const session = await requireAdmin();
+
+  const [appointments, submissions, deptsByLoc, docsByLoc, galleryByLoc] = await Promise.all([
     getAppointments(),
     getContactSubmissions(),
-    getDepartments('en'),
-    getDoctors('en'),
-    getGalleryImages('en'),
+    getAdminDepartmentsByLocale(),
+    getAdminDoctorsByLocale(),
+    getAdminGalleryImagesByLocale(),
   ]);
+
+  const departments = deptsByLoc.en;
+  const doctors = docsByLoc.en;
+  const galleryImages = galleryByLoc.en;
 
   const totalAppointments = appointments.length;
   const newAppointments = appointments.filter((a) => a.status === 'New').length;
-  const confirmedAppointments = appointments.filter((a) => a.status === 'Confirmed').length;
   const newSubmissions = submissions.filter((s) => s.status === 'New').length;
 
   const stats = [
@@ -46,36 +50,37 @@ export default async function AdminDashboardPage() {
     {
       title: 'Clinical Departments',
       value: departments.length,
-      subtitle: 'Published in 3 languages',
+      subtitle: `${departments.filter((d) => d.is_published).length} published in 3 languages`,
       icon: Building2,
       color: 'bg-amber-500',
     },
     {
       title: 'Medical Specialists',
       value: doctors.length,
-      subtitle: 'Active consultants',
+      subtitle: `${doctors.filter((d) => d.is_published).length} active consultants`,
       icon: Users,
       color: 'bg-teal-500',
     },
   ];
 
   return (
-    <div className="flex w-full min-h-screen bg-gray-50">
-      <AdminSidebar userRole="SUPER_ADMIN" userEmail="admin@khair.in" />
+    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+      <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
-        <AdminHeader title="Dashboard Overview" subtitle="Real-time clinical management and content metrics" />
+        <AdminHeader
+          title="Dashboard Overview"
+          subtitle="Real-time clinical management and content metrics"
+        />
 
         <div className="p-6 sm:p-8 space-y-8 max-w-7xl">
-          
-          {/* Quick Metrics Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {stats.map((stat, idx) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-xs flex items-center justify-between"
+                  className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm flex items-center justify-between"
                 >
                   <div className="space-y-1">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -84,11 +89,11 @@ export default async function AdminDashboardPage() {
                     <p className="text-3xl font-serif font-bold text-khair-deepForest">
                       {stat.value}
                     </p>
-                    <p className="text-[11px] text-gray-400 font-medium">
-                      {stat.subtitle}
-                    </p>
+                    <p className="text-[11px] text-gray-400 font-medium">{stat.subtitle}</p>
                   </div>
-                  <div className={`w-12 h-12 rounded-2xl ${stat.color} text-white flex items-center justify-center shadow-md`}>
+                  <div
+                    className={`w-12 h-12 rounded-2xl ${stat.color} text-white flex items-center justify-center shadow-md`}
+                  >
                     <Icon className="w-6 h-6" />
                   </div>
                 </div>
@@ -96,11 +101,8 @@ export default async function AdminDashboardPage() {
             })}
           </div>
 
-          {/* Recent Appointments & Enquiries Two-Column Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            {/* Recent Appointments Table */}
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-xs space-y-4">
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                 <div>
                   <h3 className="font-serif text-lg font-bold text-khair-deepForest">
@@ -108,13 +110,13 @@ export default async function AdminDashboardPage() {
                   </h3>
                   <p className="text-xs text-gray-400">Incoming patient appointment requests</p>
                 </div>
-                <a
+                <Link
                   href="/admin/appointments"
                   className="text-xs font-bold text-khair-botanical hover:underline flex items-center gap-1"
                 >
                   <span>View All</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+                </Link>
               </div>
 
               {appointments.length > 0 ? (
@@ -135,15 +137,11 @@ export default async function AdminDashboardPage() {
                           <td className="py-3 font-mono font-bold text-khair-deepForest">
                             {app.reference_no}
                           </td>
-                          <td className="py-3 font-semibold text-gray-800">
-                            {app.patient_name}
-                          </td>
+                          <td className="py-3 font-semibold text-gray-800">{app.patient_name}</td>
                           <td className="py-3 text-gray-600">
                             {app.department_name || 'General Consultation'}
                           </td>
-                          <td className="py-3 text-gray-500">
-                            {app.preferred_date}
-                          </td>
+                          <td className="py-3 text-gray-500">{app.preferred_date}</td>
                           <td className="py-3">
                             <span
                               className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
@@ -169,11 +167,10 @@ export default async function AdminDashboardPage() {
               )}
             </div>
 
-            {/* Quick Content Summary Card */}
-            <div className="lg:col-span-5 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-xs space-y-6">
+            <div className="lg:col-span-5 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm space-y-6">
               <div>
                 <h3 className="font-serif text-lg font-bold text-khair-deepForest">
-                  Website Health & CMS Status
+                  Website Health &amp; CMS Status
                 </h3>
                 <p className="text-xs text-gray-400">Active content items in database</p>
               </div>
@@ -181,38 +178,41 @@ export default async function AdminDashboardPage() {
               <div className="space-y-3 text-xs">
                 <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
                   <span className="font-semibold text-gray-700">Supported Languages</span>
-                  <span className="font-bold text-khair-deepForest">English (en), हिन्दी (hi), العربية (ar)</span>
+                  <span className="font-bold text-khair-deepForest">
+                    English (en), हिन्दी (hi), العربية (ar)
+                  </span>
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
                   <span className="font-semibold text-gray-700">Media Storage Engine</span>
                   <span className="font-bold text-khair-deepForest">Cloudinary (Server-signed)</span>
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
-                  <span className="font-semibold text-gray-700">Database Engine</span>
-                  <span className="font-bold text-khair-deepForest">Supabase PostgreSQL (RLS Enabled)</span>
+                  <span className="font-semibold text-gray-700">Database &amp; Auth</span>
+                  <span className="font-bold text-khair-deepForest">
+                    Supabase PostgreSQL (RLS + RBAC)
+                  </span>
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
-                  <span className="font-semibold text-gray-700">Active Gallery Images</span>
-                  <span className="font-bold text-khair-deepForest">{galleryImages.length} images</span>
+                  <span className="font-semibold text-gray-700">Gallery Assets</span>
+                  <span className="font-bold text-khair-deepForest">
+                    {galleryImages.length} total ({galleryImages.filter((g) => g.is_published).length} published)
+                  </span>
                 </div>
               </div>
 
               <div className="pt-2">
-                <a
+                <Link
                   href="/admin/homepage"
                   className="w-full py-3 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
                   <span>Manage Homepage CMS</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+                </Link>
               </div>
             </div>
-
           </div>
-
         </div>
       </div>
     </div>
   );
 }
-

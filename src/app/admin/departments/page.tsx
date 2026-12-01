@@ -1,34 +1,32 @@
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
-import { getDepartments } from '@/services/contentService';
+import { requireAdmin } from '@/lib/auth/admin';
+import { getAdminDepartmentsByLocale } from '@/services/contentService';
 import DepartmentsManagerClient from './DepartmentsManagerClient';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDepartmentsPage() {
-  const [deptsEn, deptsHi, deptsAr] = await Promise.all([
-    getDepartments('en'),
-    getDepartments('hi'),
-    getDepartments('ar'),
-  ]);
+  const session = await requireAdmin();
+  const byLocale = await getAdminDepartmentsByLocale();
 
   return (
-    <div className="flex w-full min-h-screen bg-gray-50">
-      <AdminSidebar userRole="SUPER_ADMIN" userEmail="admin@khair.in" />
+    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+      <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="Departments & Clinical Specialities"
-          subtitle="Manage departments, treatments, translations, and publication states"
+          subtitle="Manage departments, treatments, multilingual translations, and publication states"
         />
 
         <div className="p-6 sm:p-8 max-w-7xl">
           <DepartmentsManagerClient
-            initialEn={deptsEn}
-            initialHi={deptsHi}
-            initialAr={deptsAr}
+            initialByLocale={byLocale}
+            canDelete={session.role === 'SUPER_ADMIN' || session.role === 'ADMIN'}
           />
         </div>
       </div>
     </div>
   );
 }
-

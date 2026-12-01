@@ -48,9 +48,9 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
     site_name TEXT NOT NULL DEFAULT 'KHAIR International',
     tagline TEXT DEFAULT 'Your Journey Back to Wellbeing',
     sub_tagline TEXT DEFAULT 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
-    phone_primary TEXT NOT NULL DEFAULT '+91 94473 60670',
+    phone_primary TEXT NOT NULL DEFAULT '+91 94473 60870',
     phone_secondary TEXT DEFAULT '+91 90204 69647',
-    whatsapp_number TEXT NOT NULL DEFAULT '+91 94473 60670',
+    whatsapp_number TEXT NOT NULL DEFAULT '+91 94473 60870',
     email TEXT NOT NULL DEFAULT 'info@khair.in',
     address_line TEXT NOT NULL DEFAULT 'Kondotty / Kottakkal, Malappuram, Kerala, India',
     location_details TEXT DEFAULT 'Close to Calicut International Airport',
@@ -424,89 +424,129 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- Public Read Policies (Published Content Only)
+-- Public Read Policies (Published Content Only — Idempotent)
+DROP POLICY IF EXISTS "Public read published pages" ON public.pages;
 CREATE POLICY "Public read published pages" ON public.pages FOR SELECT USING (is_published = true OR public.is_editor_or_above());
-CREATE POLICY "Public read page_translations" ON public.page_translations FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read page_translations" ON public.page_translations;
+CREATE POLICY "Public read page_translations" ON public.page_translations FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.pages p WHERE p.id = page_id AND (p.is_published = true OR public.is_editor_or_above()))
+);
 
+DROP POLICY IF EXISTS "Public read site_settings" ON public.site_settings;
 CREATE POLICY "Public read site_settings" ON public.site_settings FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read published homepage_sections" ON public.homepage_sections;
 CREATE POLICY "Public read published homepage_sections" ON public.homepage_sections FOR SELECT USING (is_visible = true OR public.is_editor_or_above());
-CREATE POLICY "Public read homepage_section_translations" ON public.homepage_section_translations FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read homepage_section_translations" ON public.homepage_section_translations;
+CREATE POLICY "Public read homepage_section_translations" ON public.homepage_section_translations FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.homepage_sections s WHERE s.id = section_id AND (s.is_visible = true OR public.is_editor_or_above()))
+);
 
+DROP POLICY IF EXISTS "Public read published departments" ON public.departments;
 CREATE POLICY "Public read published departments" ON public.departments FOR SELECT USING (is_published = true OR public.is_editor_or_above());
-CREATE POLICY "Public read department_translations" ON public.department_translations FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read department_translations" ON public.department_translations;
+CREATE POLICY "Public read department_translations" ON public.department_translations FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.departments d WHERE d.id = department_id AND (d.is_published = true OR public.is_editor_or_above()))
+);
 
+DROP POLICY IF EXISTS "Public read published doctors" ON public.doctors;
 CREATE POLICY "Public read published doctors" ON public.doctors FOR SELECT USING (is_published = true OR public.is_editor_or_above());
-CREATE POLICY "Public read doctor_translations" ON public.doctor_translations FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read doctor_translations" ON public.doctor_translations;
+CREATE POLICY "Public read doctor_translations" ON public.doctor_translations FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.doctors d WHERE d.id = doctor_id AND (d.is_published = true OR public.is_editor_or_above()))
+);
 
+DROP POLICY IF EXISTS "Public read gallery_categories" ON public.gallery_categories;
 CREATE POLICY "Public read gallery_categories" ON public.gallery_categories FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read gallery_category_translations" ON public.gallery_category_translations;
 CREATE POLICY "Public read gallery_category_translations" ON public.gallery_category_translations FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Public read published gallery_images" ON public.gallery_images;
 CREATE POLICY "Public read published gallery_images" ON public.gallery_images FOR SELECT USING (is_published = true OR public.is_editor_or_above());
-CREATE POLICY "Public read gallery_image_translations" ON public.gallery_image_translations FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read gallery_image_translations" ON public.gallery_image_translations;
+CREATE POLICY "Public read gallery_image_translations" ON public.gallery_image_translations FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.gallery_images g WHERE g.id = image_id AND (g.is_published = true OR public.is_editor_or_above()))
+);
 
+DROP POLICY IF EXISTS "Public read navigation_items" ON public.navigation_items;
 CREATE POLICY "Public read navigation_items" ON public.navigation_items FOR SELECT USING (is_published = true OR public.is_editor_or_above());
+DROP POLICY IF EXISTS "Public read navigation_translations" ON public.navigation_translations;
 CREATE POLICY "Public read navigation_translations" ON public.navigation_translations FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Public read seo_metadata" ON public.seo_metadata;
 CREATE POLICY "Public read seo_metadata" ON public.seo_metadata FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read social_links" ON public.social_links;
 CREATE POLICY "Public read social_links" ON public.social_links FOR SELECT USING (is_active = true OR public.is_editor_or_above());
 
 -- Public Insert Policies for Appointments and Enquiries
+DROP POLICY IF EXISTS "Public insert appointments" ON public.appointments;
 CREATE POLICY "Public insert appointments" ON public.appointments FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Public insert contact_submissions" ON public.contact_submissions;
 CREATE POLICY "Public insert contact_submissions" ON public.contact_submissions FOR INSERT WITH CHECK (true);
 
 -- Admin CRUD Policies
+DROP POLICY IF EXISTS "Admin manage site_settings" ON public.site_settings;
 CREATE POLICY "Admin manage site_settings" ON public.site_settings FOR ALL USING (public.is_admin());
+DROP POLICY IF EXISTS "Admin manage pages" ON public.pages;
 CREATE POLICY "Admin manage pages" ON public.pages FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage page_translations" ON public.page_translations;
 CREATE POLICY "Admin manage page_translations" ON public.page_translations FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage homepage_sections" ON public.homepage_sections;
 CREATE POLICY "Admin manage homepage_sections" ON public.homepage_sections FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage homepage_section_translations" ON public.homepage_section_translations;
 CREATE POLICY "Admin manage homepage_section_translations" ON public.homepage_section_translations FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage departments" ON public.departments;
 CREATE POLICY "Admin manage departments" ON public.departments FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage department_translations" ON public.department_translations;
 CREATE POLICY "Admin manage department_translations" ON public.department_translations FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage doctors" ON public.doctors;
 CREATE POLICY "Admin manage doctors" ON public.doctors FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage doctor_translations" ON public.doctor_translations;
 CREATE POLICY "Admin manage doctor_translations" ON public.doctor_translations FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage gallery_categories" ON public.gallery_categories;
 CREATE POLICY "Admin manage gallery_categories" ON public.gallery_categories FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage gallery_category_translations" ON public.gallery_category_translations;
 CREATE POLICY "Admin manage gallery_category_translations" ON public.gallery_category_translations FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage gallery_images" ON public.gallery_images;
 CREATE POLICY "Admin manage gallery_images" ON public.gallery_images FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage gallery_image_translations" ON public.gallery_image_translations;
 CREATE POLICY "Admin manage gallery_image_translations" ON public.gallery_image_translations FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage navigation" ON public.navigation_items;
 CREATE POLICY "Admin manage navigation" ON public.navigation_items FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage navigation_translations" ON public.navigation_translations;
 CREATE POLICY "Admin manage navigation_translations" ON public.navigation_translations FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage seo_metadata" ON public.seo_metadata;
 CREATE POLICY "Admin manage seo_metadata" ON public.seo_metadata FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage social_links" ON public.social_links;
 CREATE POLICY "Admin manage social_links" ON public.social_links FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin manage media_assets" ON public.media_assets;
 CREATE POLICY "Admin manage media_assets" ON public.media_assets FOR ALL USING (public.is_editor_or_above());
 
 -- Restricted Admin Only Policies
+DROP POLICY IF EXISTS "Staff read & manage appointments" ON public.appointments;
 CREATE POLICY "Staff read & manage appointments" ON public.appointments FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Staff read & manage appointment_notes" ON public.appointment_notes;
 CREATE POLICY "Staff read & manage appointment_notes" ON public.appointment_notes FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Staff read & manage contact_submissions" ON public.contact_submissions;
 CREATE POLICY "Staff read & manage contact_submissions" ON public.contact_submissions FOR ALL USING (public.is_editor_or_above());
+DROP POLICY IF EXISTS "Admin read activity logs" ON public.admin_activity_logs;
 CREATE POLICY "Admin read activity logs" ON public.admin_activity_logs FOR SELECT USING (public.is_admin());
-CREATE POLICY "Admin insert activity logs" ON public.admin_activity_logs FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin insert activity logs" ON public.admin_activity_logs;
+CREATE POLICY "Admin insert activity logs" ON public.admin_activity_logs FOR INSERT WITH CHECK (public.is_editor_or_above());
 
 -- User Profiles & Roles Policies
+DROP POLICY IF EXISTS "User can view own profile" ON public.profiles;
 CREATE POLICY "User can view own profile" ON public.profiles FOR SELECT USING (auth.uid() = id OR public.is_admin());
+DROP POLICY IF EXISTS "Super admin can manage profiles" ON public.profiles;
 CREATE POLICY "Super admin can manage profiles" ON public.profiles FOR ALL USING (public.is_super_admin());
+DROP POLICY IF EXISTS "Super admin can manage user_roles" ON public.user_roles;
 CREATE POLICY "Super admin can manage user_roles" ON public.user_roles FOR ALL USING (public.is_super_admin());
+DROP POLICY IF EXISTS "User can view own roles" ON public.user_roles;
 CREATE POLICY "User can view own roles" ON public.user_roles FOR SELECT USING (auth.uid() = user_id OR public.is_admin());
 
--- Auto Sync New Auth Users Trigger Function
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
-BEGIN
-    INSERT INTO public.profiles (id, email, full_name, role)
-    VALUES (
-        NEW.id,
-        NEW.email,
-        COALESCE(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email, '@', 1)),
-        'EDITOR'
-    )
-    ON CONFLICT (id) DO NOTHING;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
+-- Security: Do NOT auto-grant EDITOR to arbitrary public signups.
+-- Staff roles must be assigned explicitly by a SUPER_ADMIN in public.profiles / public.user_roles.
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-    AFTER INSERT ON auth.users
-    FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+DROP FUNCTION IF EXISTS public.handle_new_user();
 
 -- ============================================================================
 -- SEED DATA (VERIFIED CONTENT FROM KHAIR OFFICIAL SOURCE MATERIAL)
@@ -520,9 +560,9 @@ INSERT INTO public.site_settings (
     'KHAIR International',
     'Your Journey Back to Wellbeing',
     'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
-    '+91 94473 60670',
+    '+91 94473 60870',
     '+91 90204 69647',
-    '+91 94473 60670',
+    '+91 94473 60870',
     'info@khair.in',
     'Kondotty / Kottakkal, Malappuram, Kerala, India',
     'Close to Calicut International Airport — Accessible by all means of transport with a calm and quiet environment for recovery and rest.',
@@ -772,7 +812,15 @@ INSERT INTO public.gallery_image_translations (image_id, locale, title, caption,
 
 ('60000000-0000-0000-0000-000000000004', 'en', 'Healing Garden Walkway', 'Lush botanical garden path for patient walking and serenity.', 'Botanical walking trail and green surroundings'),
 ('60000000-0000-0000-0000-000000000004', 'hi', 'उपचारात्मक उद्यान', 'प्रकृति से घिरा शांत उपचारात्मक वॉकवे।', 'खैर का प्राकृतिक हरा-भरा उद्यान'),
-('60000000-0000-0000-0000-000000000004', 'ar', 'الحديقة الاستشفائية الهادئة', 'مسار طبيعي أخضر ومظلل لرياضة المشي والاسترخاء.', 'الحديقة الطبيعية المحيطة بمركز خير')
+('60000000-0000-0000-0000-000000000004', 'ar', 'الحديقة الاستشفائية الهادئة', 'مسار طبيعي أخضر ومظلل لرياضة المشي والاسترخاء.', 'الحديقة الطبيعية المحيطة بمركز خير'),
+
+('60000000-0000-0000-0000-000000000005', 'en', 'KHAIR Hospital Exterior', 'Calm, natural architecture designed for patient rest and recovery.', 'KHAIR International hospital exterior building in Kottakkal'),
+('60000000-0000-0000-0000-000000000005', 'hi', 'खैर अस्पताल परिसर', 'मरीजों के विश्राम और स्वास्थ्य लाभ के लिए शांत एवं प्राकृतिक परिसर।', 'खैर इंटरनेशनल अस्पताल बाहरी दृश्य'),
+('60000000-0000-0000-0000-000000000005', 'ar', 'مبنى مركز خير الخارجي', 'تصميم معماري هادئ وسط الطبيعة مهيأ لراحة المرضى والتعافي.', 'الواجهة الخارجية لمركز خير الدولي'),
+
+('60000000-0000-0000-0000-000000000006', 'en', 'Authentic Shirodhara Therapy', 'Classical Kottakkal herbal oil Shirodhara for neurological balance and calm.', 'Shirodhara Ayurvedic herbal oil therapy session'),
+('60000000-0000-0000-0000-000000000006', 'hi', 'प्रामाणिक शिरोधारा चिकित्सा', 'मानसिक शांति और तंत्रिका संतुलन के लिए शास्त्रीय कोट्टाक्कल शिरोधारा उपचार।', 'आयुर्वेदिक शिरोधारा उपचार सत्र'),
+('60000000-0000-0000-0000-000000000006', 'ar', 'علاج شيرودهارا الأصيل', 'جلسة شيرودهارا بالزيوت العشبية الدافئة لتهدئة الأعصاب وتجديد التوازن.', 'جلسة علاج شيرودهارا الأيورفيدي')
 ON CONFLICT (image_id, locale) DO UPDATE SET title = EXCLUDED.title, caption = EXCLUDED.caption, alt_text = EXCLUDED.alt_text;
 
 -- 9. PAGES (ABOUT, CONTACT, PRIVACY, TERMS)
@@ -866,16 +914,16 @@ ON CONFLICT (page_id, locale) DO UPDATE SET title = EXCLUDED.title, subtitle = E
 
 -- 10. SEO METADATA FOR CORE ROUTES
 INSERT INTO public.seo_metadata (route_path, locale, title, description, og_title, og_description, og_image, robots) VALUES
-('/', 'en', 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing', 'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala. Time-honoured Kottakkal heritage meets evidence-based modern rehabilitation.', 'KHAIR International — Integrative Healthcare', 'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation.', '/images/branding/homepage-mockup.jpg', 'index, follow'),
-('/', 'hi', 'खैर इंटरनेशनल — आयुर्वेद, फिजियोथेरेपी एवं समग्र स्वास्थ्य', 'कोट्टाक्कल, केरल में आयुर्वेद, फिजियोथेरेपी और समग्र पुनर्वास का एक आधुनिक केंद्र।', 'खैर इंटरनेशनल — समग्र स्वास्थ्य केंद्र', 'आयुर्वेद, फिजियोथेरेपी और पुनर्वास का आधुनिक केंद्र।', '/images/branding/homepage-mockup.jpg', 'index, follow'),
-('/', 'ar', 'مركز خير الدولي — طب الأيورفيدا والعلاج الطبيعي والتأهيل الشامل', 'مركز طبي متكامل للأيورفيدا والعلاج الطبيعي وإعادة التأهيل في كوتاكال، كيرلا. تراث كوتاكال العريق يلتقي مع أحدث علوم التأهيل.', 'مركز خير الدولي — رعاية صحية تكاملية', 'مركز رائد للأيورفيدا والعلاج الطبيعي والتأهيل الطبي في كيرلا، الهند.', '/images/branding/homepage-mockup.jpg', 'index, follow'),
+('/', 'en', 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing', 'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala. Time-honoured Kottakkal heritage meets evidence-based modern rehabilitation.', 'KHAIR International — Integrative Healthcare', 'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation.', '/images/hero/hero-ayurveda-still-life.jpg', 'index, follow'),
+('/', 'hi', 'खैर इंटरनेशनल — आयुर्वेद, फिजियोथेरेपी एवं समग्र स्वास्थ्य', 'कोट्टाक्कल, केरल में आयुर्वेद, फिजियोथेरेपी और समग्र पुनर्वास का एक आधुनिक केंद्र।', 'खैर इंटरनेशनल — समग्र स्वास्थ्य केंद्र', 'आयुर्वेद, फिजियोथेरेपी और पुनर्वास का आधुनिक केंद्र।', '/images/hero/hero-ayurveda-still-life.jpg', 'index, follow'),
+('/', 'ar', 'مركز خير الدولي — طب الأيورفيدا والعلاج الطبيعي والتأهيل الشامل', 'مركز طبي متكامل للأيورفيدا والعلاج الطبيعي وإعادة التأهيل في كوتاكال، كيرلا. تراث كوتاكال العريق يلتقي مع أحدث علوم التأهيل.', 'مركز خير الدولي — رعاية صحية تكاملية', 'مركز رائد للأيورفيدا والعلاج الطبيعي والتأهيل الطبي في كيرلا، الهند.', '/images/hero/hero-ayurveda-still-life.jpg', 'index, follow'),
 
 ('/about', 'en', 'About Us | KHAIR International — Kottakkal Heritage Ayurveda', 'Discover KHAIR International: where traditional Kottakkal Ayurvedic wisdom converges with modern physical rehabilitation.', 'About KHAIR International', 'Integrative healthcare rooted in heritage and modern rehabilitation.', '/images/gallery/building-exterior.jpg', 'index, follow'),
 ('/departments', 'en', 'Specialized Healthcare Departments | KHAIR International', 'Explore our clinical departments: Ayurveda Treatments, Physiotherapy, Naturopathy, Lifestyle Clinic, Ano-Rectal Care, and Occupational Therapy.', 'Departments | KHAIR International', 'Specialized Ayurvedic and physical rehabilitation departments.', '/images/departments/ayurveda-herbs.jpg', 'index, follow'),
 ('/doctors', 'en', 'Medical Experts & Consultants | KHAIR International', 'Meet our team of experienced Ayurveda physicians, rehabilitation specialists, and physical therapy consultants at KHAIR International.', 'Doctors | KHAIR International', 'Meet our qualified clinical experts at KHAIR International.', '/images/branding/khair-emblem.png', 'index, follow'),
 ('/gallery', 'en', 'Facilities & Treatment Gallery | KHAIR International', 'View photos of our clinical facilities, physiotherapy units, therapy suites, and serene botanical gardens in Kottakkal, Kerala.', 'Gallery | KHAIR International', 'Explore the healing environment at KHAIR International.', '/images/gallery/building-exterior.jpg', 'index, follow'),
-('/contact', 'en', 'Contact & Consultation | KHAIR International, Kerala', 'Book a consultation or reach our patient care desk at KHAIR International, Kottakkal / Kondotty, Kerala. Phone: +91 94473 60670.', 'Contact KHAIR International', 'Book appointments and contact our patient care team.', '/images/branding/khair-logo-full.png', 'index, follow')
-ON CONFLICT (route_path, locale) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description, og_title = EXCLUDED.og_title, og_description = EXCLUDED.og_description;
+('/contact', 'en', 'Contact & Consultation | KHAIR International, Kerala', 'Book a consultation or reach our patient care desk at KHAIR International, Kottakkal / Kondotty, Kerala. Phone: +91 94473 60870.', 'Contact KHAIR International', 'Book appointments and contact our patient care team.', '/images/branding/khair-logo-full.png', 'index, follow')
+ON CONFLICT (route_path, locale) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description, og_title = EXCLUDED.og_title, og_description = EXCLUDED.og_description, og_image = EXCLUDED.og_image;
 
 -- ============================================================================
 -- END OF SETUP & SEED SCRIPT

@@ -1,28 +1,34 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
+import { getUITranslations } from '@/lib/i18n/translations';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getDoctorBySlug, getDepartments } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
-import { ArrowLeft, User, Award, GraduationCap, Calendar, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, User, GraduationCap, Calendar, CheckCircle2 } from 'lucide-react';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const resolvedParams = await params;
-  const locale = resolvedParams.locale as AppLocale;
-  const doc = await getDoctorBySlug(resolvedParams.slug, locale);
+  const { locale, slug } = await params;
+  const appLocale: AppLocale = isValidLocale(locale) ? locale : 'en';
+  const doc = await getDoctorBySlug(slug, appLocale);
 
-  if (!doc) return { title: 'Doctor Not Found' };
+  if (!doc) return { title: 'Doctor Not Found | KHAIR International' };
 
-  return {
-    title: `${doc.name} — ${doc.specialization} | KHAIR International`,
-    description: doc.biography,
-  };
+  return buildPageMetadata({
+    locale: appLocale,
+    routePath: `/doctors/${slug}`,
+    fallbackTitle: `${doc.name} — ${doc.specialization} | KHAIR International`,
+    fallbackDescription: doc.biography,
+    fallbackImage:
+      doc.photo_url && !doc.photo_url.includes('emblem') ? doc.photo_url : undefined,
+  });
 }
 
 export default async function DoctorProfilePage({
@@ -30,11 +36,10 @@ export default async function DoctorProfilePage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  const resolvedParams = await params;
-  const { locale, slug } = resolvedParams;
-
+  const { locale, slug } = await params;
   if (!isValidLocale(locale)) notFound();
   const appLocale = locale as AppLocale;
+  const t = getUITranslations(appLocale);
 
   const [doc, allDepts] = await Promise.all([
     getDoctorBySlug(slug, appLocale),
@@ -43,25 +48,37 @@ export default async function DoctorProfilePage({
 
   if (!doc) notFound();
 
+  const physicianJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Physician',
+    name: doc.name,
+    medicalSpecialty: doc.specialization,
+    description: doc.biography,
+    worksFor: {
+      '@type': 'MedicalOrganization',
+      name: 'KHAIR International',
+    },
+  };
+
   return (
     <div className="bg-white py-12 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(physicianJsonLd) }}
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        
-        {/* Back Link */}
         <div>
-          <a
+          <Link
             href={`/${appLocale}/doctors`}
             className="inline-flex items-center gap-2 text-xs font-semibold text-khair-botanical hover:text-khair-deepForest transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
-            <span>Back to All Doctors</span>
-          </a>
+            <span>{t.backToDoctors}</span>
+          </Link>
         </div>
 
-        {/* Profile Card & Bio Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          
-          {/* Left Doctor Overview */}
           <div className="lg:col-span-7 space-y-8">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-6 rounded-3xl bg-khair-warmIvory/50 border border-khair-softBeige">
               <div className="w-24 h-24 rounded-2xl bg-white border border-khair-gold/40 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-md">
@@ -73,14 +90,12 @@ export default async function DoctorProfilePage({
               </div>
               <div className="space-y-1.5">
                 <span className="text-xs font-bold tracking-widest uppercase text-khair-goldDark">
-                  CLINICAL SPECIALIST
+                  {t.clinicalSpecialistBadge}
                 </span>
                 <h1 className="font-serif text-2xl sm:text-3xl font-bold text-khair-deepForest">
                   {doc.name}
                 </h1>
-                <p className="text-sm font-bold text-khair-botanical">
-                  {doc.specialization}
-                </p>
+                <p className="text-sm font-bold text-khair-botanical">{doc.specialization}</p>
                 <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-gray-600">
                   <span className="flex items-center gap-1.5">
                     <GraduationCap className="w-3.5 h-3.5 text-khair-goldDark" />
@@ -88,7 +103,7 @@ export default async function DoctorProfilePage({
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-khair-goldDark" />
-                    {doc.experience_years}+ Years Experience
+                    {doc.experience_years}+ {t.experienceYears}
                   </span>
                 </div>
               </div>
@@ -96,53 +111,44 @@ export default async function DoctorProfilePage({
 
             <div className="space-y-4">
               <h2 className="font-serif text-2xl font-bold text-khair-deepForest">
-                Professional Biography & Clinical Experience
+                {t.biographyHeading}
               </h2>
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed font-normal whitespace-pre-line">
                 {doc.biography}
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white border border-khair-softBeige shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl bg-white border border-khair-softBeige shadow-sm space-y-3">
               <h3 className="font-serif text-lg font-bold text-khair-deepForest">
-                Clinical Focus Areas
+                {t.clinicalFocusAreas}
               </h3>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-gray-700">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-khair-botanical flex-shrink-0" />
-                  <span>Holistic Clinical Assessment</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-khair-botanical flex-shrink-0" />
-                  <span>Individualized Care Pathways</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-khair-botanical flex-shrink-0" />
-                  <span>Integrated Inpatient Monitoring</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-khair-botanical flex-shrink-0" />
-                  <span>Evidence-Based Rehabilitation</span>
-                </li>
+                {[
+                  t.evidenceBasedProtocols,
+                  t.individualizedPlansTitle,
+                  t.kottakkalHeritageAyurveda,
+                  t.certifiedSpecialists,
+                ].map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-khair-botanical flex-shrink-0" />
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
 
-          {/* Right Consultation Booking Box */}
           <div className="lg:col-span-5">
             <div className="sticky top-28">
               <AppointmentForm
                 locale={appLocale}
                 departments={allDepts}
-                defaultDepartmentSlug={doc.department_id}
+                defaultDepartmentId={doc.department_id}
               />
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
   );
 }
-

@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useRef, DragEvent, ChangeEvent } from 'react';
-import { Upload, Image as ImageIcon, X, Loader2, CheckCircle2, AlertCircle, RefreshCw, Link as LinkIcon } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { Upload, X, Loader2, CheckCircle2, AlertCircle, RefreshCw, Link as LinkIcon } from 'lucide-react';
 
 interface ImageDropzoneProps {
   value: string;
@@ -14,12 +13,14 @@ interface ImageDropzoneProps {
   className?: string;
 }
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+
 export default function ImageDropzone({
   value,
   onChange,
   folder = 'khair/uploads',
   label,
-  aspectRatio = 'landscape' as 'landscape' | 'square' | 'banner' | 'portrait' | 'auto',
+  aspectRatio = 'landscape',
   hint,
   className = '',
 }: ImageDropzoneProps) {
@@ -47,26 +48,22 @@ export default function ImageDropzone({
   };
 
   const processFile = async (file: File) => {
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      setErrorMsg('Please upload a valid image file (JPEG, PNG, WebP, SVG).');
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setErrorMsg('Please upload a JPG, PNG, WebP, or AVIF image (SVG is disallowed for security).');
       return;
     }
 
-    // Validate size (max 12MB)
-    if (file.size > 12 * 1024 * 1024) {
-      setErrorMsg('Image size exceeds 12MB limit.');
+    if (file.size > 10 * 1024 * 1024) {
+      setErrorMsg('Image size exceeds 10MB limit.');
       return;
     }
 
     setErrorMsg(null);
     setSuccessNotice(null);
     setUploading(true);
-    setUploadProgress('Preparing upload...');
+    setUploadProgress('Signing upload...');
 
     try {
-      // 1. Request signature from server API
-      setUploadProgress('Signing request...');
       const signRes = await fetch('/api/cloudinary/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -74,64 +71,50 @@ export default function ImageDropzone({
       });
 
       const signData = await signRes.json();
-
-      if (signRes.ok && signData.apiKey && signData.signature) {
-        // 2. Direct upload to Cloudinary CDN
-        setUploadProgress('Uploading to Cloudinary CDN...');
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('api_key', signData.apiKey);
-        formData.append('timestamp', signData.timestamp.toString());
-        formData.append('signature', signData.signature);
-        formData.append('folder', signData.folder);
-
-        const uploadEndpoint = `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`;
-        const cloudRes = await fetch(uploadEndpoint, {
-          method: 'POST',
-          body: formData,
-        });
-
-        const cloudData = await cloudRes.json();
-
-        if (cloudRes.ok && cloudData.secure_url) {
-          onChange(cloudData.secure_url);
-          setSuccessNotice('Uploaded to Cloudinary CDN successfully.');
-          
-          // Try to record in Supabase media_assets table
-          try {
-            const supabase = createClient();
-            await supabase.from('media_assets').insert({
-              name: file.name,
-              public_id: cloudData.public_id,
-              secure_url: cloudData.secure_url,
-              format: cloudData.format,
-              bytes: cloudData.bytes,
-              width: cloudData.width,
-              height: cloudData.height,
-              folder: signData.folder,
-            });
-          } catch {}
-
-          return;
-        } else {
-          throw new Error(cloudData.error?.message || 'Cloudinary upload failed');
-        }
-      } else {
-        throw new Error(signData.error || 'Cloudinary signing not configured');
+      if (!signRes.ok || !signData.apiKey || !signData.signature) {
+        throw new Error(signData.error || 'Cloudinary signing failed. Verify server credentials.');
       }
+
+      setUploadProgress('Uploading to Cloudinary CDN...');
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', signData.apiKey);
+      formData.append('timestamp', signData.timestamp.toString());
+      formData.append('signature', signData.signature);
+      formData.append('folder', signData.folder);
+
+      const uploadEndpoint = `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`;
+      const cloudRes = await fetch(uploadEndpoint, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const cloudData = await cloudRes.json();
+      if (!cloudRes.ok || !cloudData.secure_url) {
+        throw new Error(cloudData.error?.message || 'Cloudinary upload failed');
+      }
+
+      onChange(cloudData.secure_url);
+      setSuccessNotice('Uploaded to Cloudinary CDN successfully.');
+
+      // Sync to media_assets table via authenticated server API
+      await fetch('/api/admin/media', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: file.name,
+          public_id: cloudData.public_id,
+          secure_url: cloudData.secure_url,
+          format: cloudData.format,
+          bytes: cloudData.bytes,
+          width: cloudData.width,
+          height: cloudData.height,
+          folder: signData.folder,
+          alt_text: file.name.replace(/\.[^.]+$/, ''),
+        }),
+      }).catch(() => {});
     } catch (err: any) {
-      console.warn('Cloudinary upload fallback to data URL:', err.message);
-      
-      // Fallback: Read file as Base64 Data URL for instant preview & development
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        if (result) {
-          onChange(result);
-          setSuccessNotice('Image preview loaded (Add Cloudinary credentials to .env.local for CDN hosting).');
-        }
-      };
-      reader.readAsDataURL(file);
+      setErrorMsg(err.message || 'Image upload failed. Please try again or paste a Cloudinary URL.');
     } finally {
       setUploading(false);
       setUploadProgress('');
@@ -155,7 +138,6 @@ export default function ImageDropzone({
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-
     const files = e.dataTransfer.files;
     if (files && files.length > 0) {
       processFile(files[0]);
@@ -167,6 +149,7 @@ export default function ImageDropzone({
     if (files && files.length > 0) {
       processFile(files[0]);
     }
+    e.target.value = '';
   };
 
   const handleRemove = (e: React.MouseEvent) => {
@@ -192,11 +175,10 @@ export default function ImageDropzone({
         </div>
       )}
 
-      {/* Manual URL Input (toggleable) */}
       {showUrlInput && (
         <div className="flex items-center gap-2">
           <input
-            type="text"
+            type="url"
             value={value || ''}
             onChange={(e) => onChange(e.target.value)}
             placeholder="https://res.cloudinary.com/..."
@@ -205,7 +187,6 @@ export default function ImageDropzone({
         </div>
       )}
 
-      {/* Dropzone Box */}
       <div
         onDragOver={handleDragOver}
         onDragEnter={handleDragOver}
@@ -223,19 +204,14 @@ export default function ImageDropzone({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/avif"
           className="hidden"
           onChange={handleFileInputChange}
         />
 
-        {/* Existing Image Preview */}
         {value && !uploading && (
           <div className="absolute inset-0 w-full h-full">
-            <img
-              src={value}
-              alt="Preview"
-              className="w-full h-full object-cover"
-            />
+            <img src={value} alt="Preview" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-khair-deepForest text-xs font-semibold shadow-md">
                 <RefreshCw className="w-3 h-3" />
@@ -253,7 +229,6 @@ export default function ImageDropzone({
           </div>
         )}
 
-        {/* Uploading state */}
         {uploading && (
           <div className="space-y-2 z-10 flex flex-col items-center">
             <Loader2 className="w-8 h-8 text-khair-gold animate-spin" />
@@ -261,25 +236,23 @@ export default function ImageDropzone({
           </div>
         )}
 
-        {/* Empty state prompt */}
         {!value && !uploading && (
           <div className="space-y-1.5 z-10">
-            <div className="w-9 h-9 rounded-xl bg-khair-warmIvory border border-khair-gold/30 text-khair-botanical flex items-center justify-center mx-auto group-hover:scale-110 transition-transform shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-khair-warmIvory border border-khair-gold/30 text-khair-botanical flex items-center justify-center mx-auto group-hover:scale-110 transition-transform shadow-sm">
               <Upload className="w-4 h-4 text-khair-botanical" />
             </div>
             <div>
               <p className="text-xs font-bold text-khair-deepForest">
-                Drag & drop or <span className="text-khair-goldDark underline">browse</span>
+                Drag &amp; drop or <span className="text-khair-goldDark underline">browse</span>
               </p>
               <p className="text-[10px] text-gray-400 mt-0.5">
-                {hint || 'PNG, JPG, WebP up to 12MB'}
+                {hint || 'PNG, JPG, WebP, AVIF up to 10MB'}
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Notices */}
       {successNotice && (
         <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-1.5">
           <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
@@ -296,4 +269,3 @@ export default function ImageDropzone({
     </div>
   );
 }
-

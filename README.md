@@ -68,11 +68,10 @@ The complete database schema, row-level security (RLS), triggers, and verified s
 6. All 26 tables, security policies, triggers, indexes, and full multilingual content (English, Hindi, Arabic) will be created idempotently.
 
 ### Supabase Administrator Bootstrap
-1. Go to **Authentication > Users** in the Supabase Dashboard.
-2. Click **Add User** -> **Create User**.
-3. Email: `admin@khair.in`
-4. Password: `KhairAdmin2026!` (or your chosen secure password).
-5. Under `public.user_roles` or `public.profiles`, ensure the role is set to `SUPER_ADMIN`.
+1. Go to **Authentication > Users** in the Supabase Dashboard (disable public signups under **Authentication > Providers > Email** for production).
+2. Click **Add User** -> **Create User** with a strong password.
+3. Insert or update the user's record in `public.profiles` and `public.user_roles` with `role = 'SUPER_ADMIN'`.
+4. Run `supabase/production_security_patch.sql` in the SQL Editor to enforce tightened RLS policies and disable auto-role signup triggers.
 
 ---
 

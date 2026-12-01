@@ -2,10 +2,10 @@ import { notFound } from 'next/navigation';
 import { LOCALES, isValidLocale, getLocaleDir, AppLocale } from '@/lib/i18n/config';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import LocaleHtmlSync from '@/components/layout/LocaleHtmlSync';
 import { getDepartments, getSiteSettings, getSocialLinks } from '@/services/contentService';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -18,8 +18,7 @@ export default async function LocaleLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
-  const resolvedParams = await params;
-  const { locale } = resolvedParams;
+  const { locale } = await params;
 
   if (!isValidLocale(locale)) {
     notFound();
@@ -35,10 +34,16 @@ export default async function LocaleLayout({
   ]);
 
   return (
-    <div dir={dir} className="flex flex-col min-h-screen">
+    <div lang={appLocale} dir={dir} className="flex flex-col min-h-screen">
+      <LocaleHtmlSync locale={appLocale} dir={dir} />
       <Header locale={appLocale} departments={departments} settings={settings} />
       <main className="flex-grow">{children}</main>
-      <Footer locale={appLocale} departments={departments} settings={settings} socialLinks={socialLinks} />
+      <Footer
+        locale={appLocale}
+        departments={departments}
+        settings={settings}
+        socialLinks={socialLinks}
+      />
     </div>
   );
 }

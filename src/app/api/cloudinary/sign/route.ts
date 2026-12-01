@@ -1,34 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateUploadSignature } from '@/lib/cloudinary';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { requireAdminApi } from '@/lib/auth/admin';
+
+const VALID_FOLDERS = [
+  'khair/branding',
+  'khair/homepage',
+  'khair/departments',
+  'khair/departments/banners',
+  'khair/doctors',
+  'khair/gallery',
+  'khair/pages',
+  'khair/banners',
+  'khair/uploads',
+];
 
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireAdminApi(['SUPER_ADMIN', 'ADMIN', 'EDITOR']);
+  if (errorResponse) return errorResponse;
+
   try {
-    const supabase = await createServerSupabaseClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    // In local dev without live supabase auth, allow test signing if admin secret is set
     const body = await req.json().catch(() => ({}));
-    const folder = body.folder || 'khair/uploads';
-
-    const validFolders = [
-      'khair/branding',
-      'khair/homepage',
-      'khair/departments',
-      'khair/doctors',
-      'khair/gallery',
-      'khair/pages',
-      'khair/banners',
-      'khair/uploads',
-    ];
-
-    const safeFolder = validFolders.includes(folder) ? folder : 'khair/uploads';
+    const folder = typeof body.folder === 'string' ? body.folder : 'khair/uploads';
+    const safeFolder = VALID_FOLDERS.includes(folder) ? folder : 'khair/uploads';
 
     const signData = generateUploadSignature(safeFolder);
     return NextResponse.json(signData);
   } catch (err: any) {
     console.error('Cloudinary sign error:', err);
-    return NextResponse.json({ error: err.message || 'Signature failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to generate upload signature' }, { status: 500 });
   }
 }
-

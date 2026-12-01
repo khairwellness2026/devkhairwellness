@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { LOCALES, isValidLocale, AppLocale } from '@/lib/i18n/config';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import {
   getHomepageSections,
   getDepartments,
@@ -16,8 +17,7 @@ import GalleryPreviewSection from '@/components/homepage/GalleryPreviewSection';
 import AppointmentCtaSection from '@/components/homepage/AppointmentCtaSection';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -28,21 +28,18 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const resolvedParams = await params;
-  const locale = resolvedParams.locale as AppLocale;
-  const seo = await getSeoMetadata('/', locale);
+  const { locale } = await params;
+  const appLocale: AppLocale = isValidLocale(locale) ? locale : 'en';
+  const seo = await getSeoMetadata('/', appLocale);
 
-  return {
-    title: seo?.title || 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing',
-    description:
-      seo?.description ||
+  return buildPageMetadata({
+    locale: appLocale,
+    routePath: '/',
+    seo,
+    fallbackTitle: 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing',
+    fallbackDescription:
       'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala.',
-    openGraph: {
-      title: seo?.og_title || 'KHAIR International',
-      description: seo?.og_description || 'Your Journey Back to Wellbeing',
-      images: seo?.og_image ? [{ url: seo.og_image }] : [],
-    },
-  };
+  });
 }
 
 export default async function HomePage({
@@ -50,8 +47,7 @@ export default async function HomePage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const resolvedParams = await params;
-  const { locale } = resolvedParams;
+  const { locale } = await params;
 
   if (!isValidLocale(locale)) {
     notFound();
@@ -67,24 +63,49 @@ export default async function HomePage({
     getSiteSettings(),
   ]);
 
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalOrganization',
+    name: settings?.site_name || 'KHAIR International',
+    description:
+      settings?.sub_tagline || 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
+    url: `${siteUrl}/${appLocale}`,
+    telephone: settings?.phone_primary || '+91 94473 60870',
+    email: settings?.email || 'info@khair.in',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: settings?.address_line || 'Kondotty / Kottakkal, Malappuram',
+      addressRegion: 'Kerala',
+      addressCountry: 'IN',
+    },
+  };
+
   return (
     <div className="flex flex-col">
-      {/* 1. Hero Section */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       <HeroSection locale={appLocale} section={sections['hero']} />
 
-      {/* 2. Departments Grid */}
-      <DepartmentsGrid locale={appLocale} departments={departments} />
+      <DepartmentsGrid
+        locale={appLocale}
+        departments={departments}
+        section={sections['departments']}
+      />
 
-      {/* 4. Why Choose KHAIR */}
       <WhyChooseSection locale={appLocale} section={sections['why_choose']} />
 
-      {/* 5. Doctors / Meet Our Experts */}
-      <DoctorsSection locale={appLocale} doctors={doctors} />
+      <DoctorsSection locale={appLocale} doctors={doctors} section={sections['doctors']} />
 
-      {/* 6. Gallery Preview */}
-      <GalleryPreviewSection locale={appLocale} images={galleryImages} />
+      <GalleryPreviewSection
+        locale={appLocale}
+        images={galleryImages}
+        section={sections['gallery_preview']}
+      />
 
-      {/* 7. Appointment CTA Banner */}
       <AppointmentCtaSection
         locale={appLocale}
         section={sections['appointment_cta']}

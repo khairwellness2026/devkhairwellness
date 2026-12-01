@@ -1,11 +1,12 @@
+import crypto from 'crypto';
 import { getServiceRoleClient } from '@/lib/supabase/service-role';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { sanitizeSearchQuery } from '@/lib/security/rateLimit';
 import { Appointment, AppointmentNote, AppointmentStatus } from '@/types';
 
 export function generateAppointmentRef(): string {
   const year = new Date().getFullYear();
-  const random = Math.floor(1000 + Math.random() * 9000);
-  return `KHR-${year}-${random}`;
+  const token = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `KHR-${year}-${token}`;
 }
 
 export async function createAppointment(data: {
@@ -18,37 +19,46 @@ export async function createAppointment(data: {
   message?: string;
   ip_address?: string;
 }) {
-  const reference_no = generateAppointmentRef();
   const client = getServiceRoleClient();
   if (!client) {
     throw new Error('Database client unavailable');
   }
 
-  const { data: record, error } = await client
-    .from('appointments')
-    .insert([
-      {
-        reference_no,
-        patient_name: data.patient_name.trim(),
-        phone: data.phone.trim(),
-        email: data.email?.trim() || null,
-        department_id: data.department_id || null,
-        preferred_date: data.preferred_date,
-        preferred_time: data.preferred_time || null,
-        message: data.message?.trim() || null,
-        status: 'New',
-        ip_address: data.ip_address || null,
-      },
-    ])
-    .select()
-    .single();
+  let lastError: any = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const reference_no = generateAppointmentRef();
+    const { data: record, error } = await client
+      .from('appointments')
+      .insert([
+        {
+          reference_no,
+          patient_name: data.patient_name.trim(),
+          phone: data.phone.trim(),
+          email: data.email?.trim() || null,
+          department_id: data.department_id || null,
+          preferred_date: data.preferred_date,
+          preferred_time: data.preferred_time || null,
+          message: data.message?.trim() || null,
+          status: 'New',
+          ip_address: data.ip_address || null,
+        },
+      ])
+      .select()
+      .single();
 
-  if (error) {
-    console.error('Error inserting appointment:', error);
-    throw error;
+    if (!error && record) {
+      return record as Appointment;
+    }
+
+    lastError = error;
+    // Retry only on unique reference_no collision (PostgreSQL 23505)
+    if (error?.code !== '23505') {
+      break;
+    }
   }
 
-  return record as Appointment;
+  console.error('Error inserting appointment:', lastError);
+  throw lastError || new Error('Failed to create appointment');
 }
 
 export async function getAppointments(filters?: {
@@ -77,8 +87,11 @@ export async function getAppointments(filters?: {
   if (filters?.date) {
     query = query.eq('preferred_date', filters.date);
   }
-  if (filters?.search) {
-    query = query.or(`patient_name.ilike.%${filters.search}%,phone.ilike.%${filters.search}%,reference_no.ilike.%${filters.search}%`);
+  const safeSearch = sanitizeSearchQuery(filters?.search);
+  if (safeSearch) {
+    query = query.or(
+      `patient_name.ilike.%${safeSearch}%,phone.ilike.%${safeSearch}%,reference_no.ilike.%${safeSearch}%`
+    );
   }
 
   const { data, error } = await query;
@@ -127,7 +140,7 @@ export async function addAppointmentNote(appointment_id: string, note: string, u
 
   const { data, error } = await client
     .from('appointment_notes')
-    .insert([{ appointment_id, note, created_by: userId || null }])
+    .insert([{ appointment_id, note: note.trim(), created_by: userId || null }])
     .select()
     .single();
 
@@ -148,4 +161,3 @@ export async function getAppointmentNotes(appointment_id: string): Promise<Appoi
   if (error || !data) return [];
   return data as AppointmentNote[];
 }
-

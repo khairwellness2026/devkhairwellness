@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AppLocale } from '@/lib/i18n/config';
+import { getUITranslations } from '@/lib/i18n/translations';
 import { GalleryCategory, GalleryImage } from '@/types';
-import { X, ZoomIn, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
+import { X, ZoomIn, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface GalleryClientProps {
   locale: AppLocale;
@@ -12,6 +13,7 @@ interface GalleryClientProps {
 }
 
 export default function GalleryClient({ locale, categories, images }: GalleryClientProps) {
+  const t = getUITranslations(locale);
   const [selectedCat, setSelectedCat] = useState<string>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -22,43 +24,56 @@ export default function GalleryClient({ locale, categories, images }: GalleryCli
 
   const activeImage = lightboxIndex !== null ? filteredImages[lightboxIndex] : null;
 
-  const handleNext = () => {
-    if (lightboxIndex !== null && lightboxIndex < filteredImages.length - 1) {
-      setLightboxIndex(lightboxIndex + 1);
-    } else {
-      setLightboxIndex(0);
-    }
-  };
+  const handleNext = useCallback(() => {
+    setLightboxIndex((cur) => {
+      if (cur === null || filteredImages.length === 0) return null;
+      return cur < filteredImages.length - 1 ? cur + 1 : 0;
+    });
+  }, [filteredImages.length]);
 
-  const handlePrev = () => {
-    if (lightboxIndex !== null && lightboxIndex > 0) {
-      setLightboxIndex(lightboxIndex - 1);
-    } else {
-      setLightboxIndex(filteredImages.length - 1);
-    }
-  };
+  const handlePrev = useCallback(() => {
+    setLightboxIndex((cur) => {
+      if (cur === null || filteredImages.length === 0) return null;
+      return cur > 0 ? cur - 1 : filteredImages.length - 1;
+    });
+  }, [filteredImages.length]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      else if (e.key === 'ArrowRight') handleNext();
+      else if (e.key === 'ArrowLeft') handlePrev();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, handleNext, handlePrev]);
 
   return (
     <div className="space-y-8">
-      
-      {/* Category Tabs */}
       <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
-          onClick={() => setSelectedCat('all')}
+          onClick={() => {
+            setSelectedCat('all');
+            setLightboxIndex(null);
+          }}
           className={`px-5 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer ${
             selectedCat === 'all'
               ? 'bg-khair-deepForest text-white shadow-md'
               : 'bg-khair-warmIvory text-khair-charcoal hover:bg-khair-softBeige border border-khair-softBeige'
           }`}
         >
-          All
+          {t.allCategories}
         </button>
         {categories.map((cat) => (
           <button
             key={cat.id}
             type="button"
-            onClick={() => setSelectedCat(cat.slug)}
+            onClick={() => {
+              setSelectedCat(cat.slug);
+              setLightboxIndex(null);
+            }}
             className={`px-5 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer ${
               selectedCat === cat.slug
                 ? 'bg-khair-deepForest text-white shadow-md'
@@ -70,18 +85,19 @@ export default function GalleryClient({ locale, categories, images }: GalleryCli
         ))}
       </div>
 
-      {/* Images Grid */}
       {filteredImages.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredImages.map((img, idx) => (
-            <div
+            <button
               key={img.id}
+              type="button"
               onClick={() => setLightboxIndex(idx)}
-              className="group relative rounded-3xl overflow-hidden aspect-[4/3] bg-khair-softBeige/30 border border-khair-softBeige shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer"
+              className="group relative rounded-3xl overflow-hidden aspect-[4/3] bg-khair-softBeige/30 border border-khair-softBeige shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer text-left rtl:text-right"
             >
               <img
                 src={img.image_url}
                 alt={img.alt_text}
+                loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-4 text-white">
@@ -95,22 +111,27 @@ export default function GalleryClient({ locale, categories, images }: GalleryCli
                   {img.caption && <p className="text-[10px] text-gray-200 line-clamp-1">{img.caption}</p>}
                 </div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       ) : (
         <div className="text-center py-16 bg-khair-warmIvory/30 rounded-3xl border border-khair-softBeige p-8">
-          <p className="text-xs text-gray-500">No images published in this category yet.</p>
+          <p className="text-xs text-gray-500">{t.noImagesInCategory}</p>
         </div>
       )}
 
-      {/* Lightbox Modal */}
       {activeImage && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeImage.title}
+          onClick={() => setLightboxIndex(null)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+        >
           <button
             type="button"
             onClick={() => setLightboxIndex(null)}
-            className="absolute top-6 right-6 text-white/80 hover:text-white p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+            className="absolute top-6 right-6 text-white/80 hover:text-white p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
             aria-label="Close Lightbox"
           >
             <X className="w-6 h-6" />
@@ -118,8 +139,11 @@ export default function GalleryClient({ locale, categories, images }: GalleryCli
 
           <button
             type="button"
-            onClick={handlePrev}
-            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              handlePrev();
+            }}
+            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
             aria-label="Previous image"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -127,14 +151,20 @@ export default function GalleryClient({ locale, categories, images }: GalleryCli
 
           <button
             type="button"
-            onClick={handleNext}
-            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNext();
+            }}
+            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
             aria-label="Next image"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
 
-          <div className="max-w-4xl max-h-[85vh] flex flex-col items-center">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl max-h-[85vh] flex flex-col items-center"
+          >
             <img
               src={activeImage.image_url}
               alt={activeImage.alt_text}
@@ -149,8 +179,6 @@ export default function GalleryClient({ locale, categories, images }: GalleryCli
           </div>
         </div>
       )}
-
     </div>
   );
 }
-
