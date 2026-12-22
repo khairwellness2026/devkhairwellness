@@ -90,7 +90,7 @@ export async function getAppointments(filters?: {
   const safeSearch = sanitizeSearchQuery(filters?.search);
   if (safeSearch) {
     query = query.or(
-      `patient_name.ilike.%${safeSearch}%,phone.ilike.%${safeSearch}%,reference_no.ilike.%${safeSearch}%`
+      `patient_name.ilike.%${safeSearch}%,phone.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%,reference_no.ilike.%${safeSearch}%`
     );
   }
 
@@ -134,6 +134,15 @@ export async function updateAppointmentStatus(id: string, status: AppointmentSta
   return data;
 }
 
+export async function deleteAppointment(id: string) {
+  const client = getServiceRoleClient();
+  if (!client) throw new Error('Database client unavailable');
+
+  const { error } = await client.from('appointments').delete().eq('id', id);
+  if (error) throw error;
+  return true;
+}
+
 export async function addAppointmentNote(appointment_id: string, note: string, userId?: string) {
   const client = getServiceRoleClient();
   if (!client) throw new Error('Database client unavailable');
@@ -159,5 +168,30 @@ export async function getAppointmentNotes(appointment_id: string): Promise<Appoi
     .order('created_at', { ascending: true });
 
   if (error || !data) return [];
-  return data as AppointmentNote[];
+
+  const authorIds = Array.from(
+    new Set(
+      data
+        .map((n: any) => n.created_by)
+        .filter((uid: unknown): uid is string => typeof uid === 'string' && uid.length > 0)
+    )
+  );
+
+  const emailByUserId = new Map<string, string>();
+  if (authorIds.length > 0) {
+    const { data: profiles } = await client
+      .from('profiles')
+      .select('id, email')
+      .in('id', authorIds);
+    if (Array.isArray(profiles)) {
+      for (const p of profiles) {
+        if (p.id && p.email) emailByUserId.set(p.id, p.email);
+      }
+    }
+  }
+
+  return data.map((n: any) => ({
+    ...n,
+    created_by_email: n.created_by ? emailByUserId.get(n.created_by) || null : null,
+  })) as AppointmentNote[];
 }

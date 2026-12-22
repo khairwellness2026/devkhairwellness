@@ -4,7 +4,8 @@ import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getDepartments, getSeoMetadata } from '@/services/contentService';
-import { ArrowRight, Leaf, Activity, Flower2, Heart, Stethoscope, HandHelping } from 'lucide-react';
+import DepartmentIcon from '@/components/icons/DepartmentIcon';
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const revalidate = 60;
@@ -24,7 +25,7 @@ export async function generateMetadata({
     seo,
     fallbackTitle: 'Specialized Healthcare Departments | KHAIR International',
     fallbackDescription:
-      'Explore our clinical departments: Ayurveda, Physiotherapy, Naturopathy, Lifestyle Clinic, and Ano-Rectal Care.',
+      'Explore our clinical departments: Ayurveda, Physiotherapy, Naturopathy, Speech Therapy, and Ano-Rectal Care.',
     fallbackImage: '/images/departments/ayurveda-herbs.jpg',
   });
 }
@@ -40,25 +41,6 @@ export default async function DepartmentsPage({
   const t = getUITranslations(appLocale);
 
   const departments = await getDepartments(appLocale);
-
-  const getIcon = (slug: string) => {
-    switch (slug) {
-      case 'ayurveda-treatments':
-        return <Leaf className="w-6 h-6 text-khair-botanical" />;
-      case 'physiotherapy-rehabilitation':
-        return <Activity className="w-6 h-6 text-khair-botanical" />;
-      case 'naturopathy-yoga':
-        return <Flower2 className="w-6 h-6 text-khair-botanical" />;
-      case 'lifestyle-clinic':
-        return <Heart className="w-6 h-6 text-khair-botanical" />;
-      case 'advanced-ano-rectal-clinic':
-        return <Stethoscope className="w-6 h-6 text-khair-botanical" />;
-      case 'occupational-therapy':
-        return <HandHelping className="w-6 h-6 text-khair-botanical" />;
-      default:
-        return <Leaf className="w-6 h-6 text-khair-botanical" />;
-    }
-  };
 
   return (
     <div className="bg-white py-16 sm:py-20">
@@ -87,7 +69,7 @@ export default async function DepartmentsPage({
               className="bg-khair-warmIvory/30 rounded-3xl overflow-hidden border border-khair-softBeige hover:border-khair-gold/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
             >
               <div>
-                {dept.featured_image && (
+                {dept.featured_image ? (
                   <div className="relative aspect-[16/9] overflow-hidden bg-khair-softBeige/40">
                     <img
                       src={dept.featured_image}
@@ -96,12 +78,25 @@ export default async function DepartmentsPage({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-4 left-4 rtl:left-auto rtl:right-4 w-10 h-10 rounded-xl bg-white/95 shadow-md flex items-center justify-center">
-                      {getIcon(dept.slug)}
+                      <DepartmentIcon
+                        icon={dept.icon}
+                        slug={dept.slug}
+                        className="w-6 h-6 text-khair-botanical"
+                      />
                     </div>
                   </div>
-                )}
+                ) : null}
 
                 <div className="p-6 sm:p-7 space-y-3">
+                  {!dept.featured_image && (
+                    <div className="w-11 h-11 rounded-xl bg-white border border-khair-gold/40 shadow-sm flex items-center justify-center mb-1">
+                      <DepartmentIcon
+                        icon={dept.icon}
+                        slug={dept.slug}
+                        className="w-6 h-6 text-khair-botanical"
+                      />
+                    </div>
+                  )}
                   <h3 className="font-serif text-xl font-bold text-khair-deepForest group-hover:text-khair-botanical transition-colors">
                     {dept.name}
                   </h3>
@@ -116,7 +111,7 @@ export default async function DepartmentsPage({
                   href={`/${appLocale}/departments/${dept.slug}`}
                   className="inline-flex items-center gap-2 text-xs font-bold text-khair-deepForest group-hover:text-khair-botanical transition-colors"
                 >
-                  <span>{t.exploreDepartmentTreatments}</span>
+                  <span>{t.exploreDepartment}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-khair-goldDark rtl:rotate-180" />
                 </Link>
               </div>

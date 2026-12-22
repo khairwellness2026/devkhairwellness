@@ -3,6 +3,22 @@ export type UserRole = 'SUPER_ADMIN' | 'ADMIN' | 'EDITOR';
 export type AppointmentStatus = 'New' | 'Contacted' | 'Confirmed' | 'Completed' | 'Cancelled';
 export type SubmissionStatus = 'New' | 'Contacted' | 'Archived';
 
+export const DEPARTMENT_ICONS = [
+  'Leaf',
+  'Activity',
+  'Flower2',
+  'Speech',
+  'Stethoscope',
+  'HandHelping',
+  'Heart',
+  'Brain',
+  'Baby',
+  'Bone',
+  'Sparkles',
+] as const;
+
+export type DepartmentIcon = (typeof DEPARTMENT_ICONS)[number];
+
 export interface SiteSettings {
   id: string;
   site_name: string;
@@ -136,6 +152,7 @@ export interface AppointmentNote {
   appointment_id: string;
   note: string;
   created_by?: string;
+  created_by_email?: string | null;
   created_at: string;
 }
 

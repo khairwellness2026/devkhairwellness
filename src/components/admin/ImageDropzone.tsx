@@ -3,9 +3,17 @@
 import { useState, useRef, DragEvent, ChangeEvent } from 'react';
 import { Upload, X, Loader2, CheckCircle2, AlertCircle, RefreshCw, Link as LinkIcon } from 'lucide-react';
 
+export interface UploadedImageMeta {
+  public_id: string;
+  secure_url: string;
+  width?: number;
+  height?: number;
+}
+
 interface ImageDropzoneProps {
   value: string;
   onChange: (url: string) => void;
+  onUploadMeta?: (meta: UploadedImageMeta | null) => void;
   folder?: string;
   label?: string;
   aspectRatio?: 'landscape' | 'square' | 'banner' | 'portrait' | 'auto';
@@ -13,11 +21,13 @@ interface ImageDropzoneProps {
   className?: string;
 }
 
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
+const DEFAULT_ALLOWED_FORMATS = 'jpg,jpeg,png,webp,avif,gif';
 
 export default function ImageDropzone({
   value,
   onChange,
+  onUploadMeta,
   folder = 'khair/uploads',
   label,
   aspectRatio = 'landscape',
@@ -49,7 +59,7 @@ export default function ImageDropzone({
 
   const processFile = async (file: File) => {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      setErrorMsg('Please upload a JPG, PNG, WebP, or AVIF image (SVG is disallowed for security).');
+      setErrorMsg('Please upload a JPG, PNG, WebP, AVIF, or GIF image (SVG is disallowed for security).');
       return;
     }
 
@@ -82,6 +92,7 @@ export default function ImageDropzone({
       formData.append('timestamp', signData.timestamp.toString());
       formData.append('signature', signData.signature);
       formData.append('folder', signData.folder);
+      formData.append('allowed_formats', signData.allowedFormats || DEFAULT_ALLOWED_FORMATS);
 
       const uploadEndpoint = `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`;
       const cloudRes = await fetch(uploadEndpoint, {
@@ -95,10 +106,15 @@ export default function ImageDropzone({
       }
 
       onChange(cloudData.secure_url);
-      setSuccessNotice('Uploaded to Cloudinary CDN successfully.');
+      onUploadMeta?.({
+        public_id: cloudData.public_id,
+        secure_url: cloudData.secure_url,
+        width: cloudData.width,
+        height: cloudData.height,
+      });
 
-      // Sync to media_assets table via authenticated server API
-      await fetch('/api/admin/media', {
+      // Sync to media_assets table via authenticated server API and surface failures
+      const mediaRes = await fetch('/api/admin/media', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -112,7 +128,18 @@ export default function ImageDropzone({
           folder: signData.folder,
           alt_text: file.name.replace(/\.[^.]+$/, ''),
         }),
-      }).catch(() => {});
+      });
+
+      const mediaData = await mediaRes.json().catch(() => ({}));
+      if (!mediaRes.ok) {
+        setErrorMsg(
+          mediaData.error
+            ? `Uploaded to Cloudinary, but Media Library sync failed: ${mediaData.error}`
+            : 'Uploaded to Cloudinary, but failed to record image in Media Library.'
+        );
+      } else {
+        setSuccessNotice('Uploaded to Cloudinary CDN successfully.');
+      }
     } catch (err: any) {
       setErrorMsg(err.message || 'Image upload failed. Please try again or paste a Cloudinary URL.');
     } finally {
@@ -155,6 +182,7 @@ export default function ImageDropzone({
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
     onChange('');
+    onUploadMeta?.(null);
     setErrorMsg(null);
     setSuccessNotice(null);
   };
@@ -180,7 +208,10 @@ export default function ImageDropzone({
           <input
             type="url"
             value={value || ''}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => {
+              onChange(e.target.value);
+              onUploadMeta?.(null);
+            }}
             placeholder="https://res.cloudinary.com/..."
             className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
           />
@@ -204,7 +235,7 @@ export default function ImageDropzone({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
           className="hidden"
           onChange={handleFileInputChange}
         />
@@ -246,7 +277,7 @@ export default function ImageDropzone({
                 Drag &amp; drop or <span className="text-khair-goldDark underline">browse</span>
               </p>
               <p className="text-[10px] text-gray-400 mt-0.5">
-                {hint || 'PNG, JPG, WebP, AVIF up to 10MB'}
+                {hint || 'PNG, JPG, WebP, AVIF, GIF up to 10MB'}
               </p>
             </div>
           </div>

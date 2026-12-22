@@ -17,11 +17,11 @@ export default async function AdminSeoPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="SEO & Metadata Management"
-          subtitle="Edit localized page titles, meta descriptions, Open Graph tags, and robots directives"
+          subtitle="Edit localized page titles, meta descriptions, Open Graph tags, canonical URLs, and robots directives"
         />
 
         <div className="p-6 sm:p-8 max-w-5xl">
-          <SeoManagerClient initialRecords={records} />
+          <SeoManagerClient initialRecords={records} userRole={session.role} />
         </div>
       </div>
     </div>

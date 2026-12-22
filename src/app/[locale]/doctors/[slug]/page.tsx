@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, serializeJsonLd } from '@/lib/seo/metadata';
 import { getDoctorBySlug, getDepartments } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
 import { ArrowLeft, User, GraduationCap, Calendar, CheckCircle2 } from 'lucide-react';
@@ -27,7 +27,7 @@ export async function generateMetadata({
     fallbackTitle: `${doc.name} — ${doc.specialization} | KHAIR International`,
     fallbackDescription: doc.biography,
     fallbackImage:
-      doc.photo_url && !doc.photo_url.includes('emblem') ? doc.photo_url : undefined,
+      doc.photo_url && !doc.photo_url.endsWith('/khair-emblem.png') ? doc.photo_url : undefined,
   });
 }
 
@@ -64,7 +64,7 @@ export default async function DoctorProfilePage({
     <div className="bg-white py-12 sm:py-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(physicianJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(physicianJsonLd) }}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -82,7 +82,9 @@ export default async function DoctorProfilePage({
           <div className="lg:col-span-7 space-y-8">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-6 rounded-3xl bg-khair-warmIvory/50 border border-khair-softBeige">
               <div className="w-24 h-24 rounded-2xl bg-white border border-khair-gold/40 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-md">
-                {doc.photo_url && doc.photo_url.includes('/') && !doc.photo_url.includes('emblem') ? (
+                {doc.photo_url &&
+                doc.photo_url.includes('/') &&
+                !doc.photo_url.endsWith('/khair-emblem.png') ? (
                   <img src={doc.photo_url} alt={doc.name} className="w-full h-full object-cover" />
                 ) : (
                   <User className="w-12 h-12 text-khair-botanical" />
@@ -144,6 +146,7 @@ export default async function DoctorProfilePage({
                 locale={appLocale}
                 departments={allDepts}
                 defaultDepartmentId={doc.department_id}
+                doctorName={doc.name}
               />
             </div>
           </div>

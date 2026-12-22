@@ -1,7 +1,10 @@
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 import { requireAdmin } from '@/lib/auth/admin';
-import { getAdminGalleryImagesByLocale, getGalleryCategories } from '@/services/contentService';
+import {
+  getAdminGalleryImagesByLocale,
+  getAdminGalleryCategoriesByLocale,
+} from '@/services/contentService';
 import GalleryManagerClient from './GalleryManagerClient';
 
 export const dynamic = 'force-dynamic';
@@ -9,9 +12,9 @@ export const dynamic = 'force-dynamic';
 export default async function AdminGalleryPage() {
   const session = await requireAdmin();
 
-  const [imagesByLocale, categories] = await Promise.all([
+  const [imagesByLocale, categoriesByLocale] = await Promise.all([
     getAdminGalleryImagesByLocale(),
-    getGalleryCategories('en'),
+    getAdminGalleryCategoriesByLocale(),
   ]);
 
   return (
@@ -21,13 +24,13 @@ export default async function AdminGalleryPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="Gallery & Visual Assets"
-          subtitle="Manage facilities photography, treatment room galleries, and localized captions"
+          subtitle="Manage facilities photography, categories, ordering, and localized captions"
         />
 
         <div className="p-6 sm:p-8 max-w-7xl">
           <GalleryManagerClient
             initialByLocale={imagesByLocale}
-            categories={categories}
+            initialCategoriesByLocale={categoriesByLocale}
             canDelete={session.role === 'SUPER_ADMIN' || session.role === 'ADMIN'}
           />
         </div>

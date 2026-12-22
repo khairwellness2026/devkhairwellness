@@ -28,6 +28,7 @@ export default async function AdminDoctorsPage() {
           <DoctorsManagerClient
             initialByLocale={doctorsByLocale}
             departments={deptsByLocale.en}
+            departmentsByLocale={deptsByLocale}
             canDelete={session.role === 'SUPER_ADMIN' || session.role === 'ADMIN'}
           />
         </div>

@@ -681,7 +681,6 @@ export async function getAdminDepartmentsByLocale(): Promise<Record<Locale, Depa
   for (const loc of ['en', 'hi', 'ar'] as Locale[]) {
     result[loc] = data.map((dept: any) => {
       const trans = dept.department_translations?.find((t: any) => t.locale === loc);
-      const enTrans = dept.department_translations?.find((t: any) => t.locale === 'en');
       const { hero_banner_url, hero_mobile_banner_url } = parseDepartmentBanners(dept.gallery_images);
       return {
         id: dept.id,
@@ -691,7 +690,7 @@ export async function getAdminDepartmentsByLocale(): Promise<Record<Locale, Depa
         gallery_images: dept.gallery_images,
         sort_order: dept.sort_order,
         is_published: dept.is_published,
-        name: trans?.name || (loc === 'en' ? dept.slug : enTrans?.name || ''),
+        name: trans?.name || (loc === 'en' ? dept.slug : ''),
         short_description: trans?.short_description || '',
         full_description: trans?.full_description || '',
         treatments: Array.isArray(trans?.treatments) ? trans.treatments : [],
@@ -730,7 +729,6 @@ export async function getAdminDoctorsByLocale(): Promise<Record<Locale, Doctor[]
   for (const loc of ['en', 'hi', 'ar'] as Locale[]) {
     result[loc] = data.map((doc: any) => {
       const trans = doc.doctor_translations?.find((t: any) => t.locale === loc);
-      const enTrans = doc.doctor_translations?.find((t: any) => t.locale === 'en');
       const deptObj: any = Array.isArray(doc.departments) ? doc.departments[0] : doc.departments;
       const deptTrans =
         deptObj?.department_translations?.find((t: any) => t.locale === loc) ||
@@ -744,7 +742,7 @@ export async function getAdminDoctorsByLocale(): Promise<Record<Locale, Doctor[]
         department_name: deptTrans?.name || '',
         sort_order: doc.sort_order,
         is_published: doc.is_published,
-        name: trans?.name || (loc === 'en' ? doc.slug : enTrans?.name || ''),
+        name: trans?.name || (loc === 'en' ? doc.slug : ''),
         specialization: trans?.specialization || '',
         qualifications: trans?.qualifications || '',
         biography: trans?.biography || '',
@@ -780,7 +778,6 @@ export async function getAdminGalleryImagesByLocale(): Promise<Record<Locale, Ga
   for (const loc of ['en', 'hi', 'ar'] as Locale[]) {
     result[loc] = data.map((img: any) => {
       const trans = img.gallery_image_translations?.find((t: any) => t.locale === loc);
-      const enTrans = img.gallery_image_translations?.find((t: any) => t.locale === 'en');
       const catObj: any = Array.isArray(img.gallery_categories)
         ? img.gallery_categories[0]
         : img.gallery_categories;
@@ -798,9 +795,42 @@ export async function getAdminGalleryImagesByLocale(): Promise<Record<Locale, Ga
         height: img.height,
         sort_order: img.sort_order,
         is_published: img.is_published,
-        title: trans?.title || (loc === 'en' ? 'Gallery Image' : enTrans?.title || ''),
+        title: trans?.title || (loc === 'en' ? 'Gallery Image' : ''),
         caption: trans?.caption || '',
         alt_text: trans?.alt_text || '',
+      };
+    });
+  }
+  return result;
+}
+
+export async function getAdminGalleryCategoriesByLocale(): Promise<
+  Record<Locale, GalleryCategory[]>
+> {
+  const result: Record<Locale, GalleryCategory[]> = { en: [], hi: [], ar: [] };
+  const supabase = getServiceRoleClient();
+  if (!supabase) return result;
+
+  const { data, error } = await supabase
+    .from('gallery_categories')
+    .select(`
+      id,
+      slug,
+      sort_order,
+      gallery_category_translations ( locale, name )
+    `)
+    .order('sort_order', { ascending: true });
+
+  if (error || !data) return result;
+
+  for (const loc of ['en', 'hi', 'ar'] as Locale[]) {
+    result[loc] = data.map((cat: any) => {
+      const trans = cat.gallery_category_translations?.find((t: any) => t.locale === loc);
+      return {
+        id: cat.id,
+        slug: cat.slug,
+        sort_order: cat.sort_order,
+        name: trans?.name || (loc === 'en' ? cat.slug : ''),
       };
     });
   }

@@ -1,11 +1,12 @@
 import { MetadataRoute } from 'next';
 import { LOCALES } from '@/lib/i18n/config';
+import { getSiteUrl } from '@/lib/seo/metadata';
 import { getDepartments, getDoctors } from '@/services/contentService';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://khair.in').replace(/\/$/, '');
+  const baseUrl = getSiteUrl();
 
   const coreRoutes = [
     '',
@@ -37,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const loc of LOCALES) {
       languages[loc] = `${baseUrl}/${loc}${route}`;
     }
+    languages['x-default'] = `${baseUrl}/en${route}`;
 
     for (const locale of LOCALES) {
       sitemapEntries.push({

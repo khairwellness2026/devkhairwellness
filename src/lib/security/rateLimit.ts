@@ -76,11 +76,35 @@ export function escapeCsvCell(value: unknown): string {
 }
 
 /**
- * Ensures internal navigation links include the active locale prefix.
+ * Validates that an external URL uses http:// or https:// before rendering in an href.
+ */
+export function sanitizeHttpUrl(url: string | undefined | null, fallback: string): string {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    // Malformed URL
+  }
+  return fallback;
+}
+
+/**
+ * Ensures internal navigation links use the active locale prefix (rewriting any
+ * existing /en, /hi, or /ar prefix) while preserving safe external links and anchors.
  */
 export function localizeHref(href: string | undefined | null, locale: string, fallback: string): string {
+  const buildFallback = () => {
+    const cleanFallback = fallback.startsWith('/') ? fallback : `/${fallback}`;
+    return cleanFallback === '/' ? `/${locale}` : `/${locale}${cleanFallback}`;
+  };
+
   const target = (href || '').trim();
-  if (!target) return `/${locale}${fallback.startsWith('/') ? fallback : `/${fallback}`}`;
+  if (!target) return buildFallback();
+
   if (
     target.startsWith('http://') ||
     target.startsWith('https://') ||
@@ -90,9 +114,17 @@ export function localizeHref(href: string | undefined | null, locale: string, fa
   ) {
     return target;
   }
+
+  // Block unsafe URI schemes like javascript:, data:, vbscript:
+  if (/^[a-z][a-z0-9+.-]*:/i.test(target)) {
+    return buildFallback();
+  }
+
   const normalized = target.startsWith('/') ? target : `/${target}`;
-  if (/^\/(en|hi|ar)(\/|$|#|\?)/.test(normalized)) {
-    return normalized;
+  const localePrefixMatch = normalized.match(/^\/(en|hi|ar)(\/.*|$|#.*|\?.*)/);
+  if (localePrefixMatch) {
+    const rest = localePrefixMatch[2] || '';
+    return `/${locale}${rest === '/' ? '' : rest}`;
   }
   if (normalized === '/') return `/${locale}`;
   return `/${locale}${normalized}`;

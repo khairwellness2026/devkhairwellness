@@ -16,16 +16,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const appLocale: AppLocale = isValidLocale(locale) ? locale : 'en';
-  const seo = await getSeoMetadata('/about', appLocale);
+  const [seo, page] = await Promise.all([
+    getSeoMetadata('/about', appLocale),
+    getPageContent('about', appLocale),
+  ]);
 
   return buildPageMetadata({
     locale: appLocale,
     routePath: '/about',
     seo,
-    fallbackTitle: 'About Us | KHAIR International — Ayurvedic Rehabilitation Hospital',
+    fallbackTitle:
+      page?.meta_title || 'About Us | KHAIR International — Ayurvedic Rehabilitation Hospital',
     fallbackDescription:
+      page?.meta_description ||
       'Learn about KHAIR International, Kottakkal heritage Ayurveda, and integrated medical rehabilitation.',
-    fallbackImage: '/images/gallery/building-exterior.jpg',
+    fallbackImage: page?.featured_image || '/images/gallery/building-exterior.jpg',
   });
 }
 
@@ -56,8 +61,13 @@ export default async function AboutPage({
   }
 
   const content = page.content || {};
-  const values = Array.isArray(content.values) ? content.values : [];
-  const facilities = Array.isArray(content.facilities) ? content.facilities : [];
+  const values = Array.isArray(content.values)
+    ? content.values.filter((v: any) => v && (v.title || v.desc))
+    : [];
+  const facilities = Array.isArray(content.facilities)
+    ? content.facilities.filter((f: unknown): f is string => typeof f === 'string' && f.trim().length > 0)
+    : [];
+  const siteName = settings?.site_name || t.brandNameFallback;
 
   return (
     <div className="bg-white">
@@ -83,7 +93,7 @@ export default async function AboutPage({
         </div>
       </section>
 
-      {content.story && (
+      {(content.story || content.philosophy || page.featured_image) && (
         <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-6 relative">
@@ -92,7 +102,7 @@ export default async function AboutPage({
                   <div className="relative rounded-2xl overflow-hidden bg-white">
                     <img
                       src={page.featured_image}
-                      alt={page.title || 'KHAIR International Hospital'}
+                      alt={page.title || t.aboutHospitalAlt}
                       className="w-full h-auto object-contain block rounded-2xl"
                     />
                   </div>
@@ -110,16 +120,14 @@ export default async function AboutPage({
                 <div className="hidden sm:flex absolute -bottom-5 -right-5 rtl:-right-auto rtl:-left-5 bg-white/95 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-khair-gold/40 items-center gap-3">
                   <img
                     src={settings.emblem_url}
-                    alt={settings.site_name || 'KHAIR Emblem'}
+                    alt={t.brandEmblemAlt}
                     className="w-10 h-10 object-contain"
                   />
                   <div>
                     <span className="block text-xs font-bold text-khair-deepForest">
-                      Kottakkal, Kerala
+                      {t.kottakkalKerala}
                     </span>
-                    <span className="block text-[10px] text-gray-500">
-                      {settings.site_name || 'KHAIR International'}
-                    </span>
+                    <span className="block text-[10px] text-gray-500">{siteName}</span>
                   </div>
                 </div>
               )}
@@ -129,9 +137,11 @@ export default async function AboutPage({
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-khair-deepForest leading-tight">
                 {t.aboutStoryHeading}
               </h2>
-              <p className="text-sm sm:text-base text-gray-700 leading-relaxed font-normal whitespace-pre-line">
-                {content.story}
-              </p>
+              {content.story && (
+                <p className="text-sm sm:text-base text-gray-700 leading-relaxed font-normal whitespace-pre-line">
+                  {content.story}
+                </p>
+              )}
               {content.philosophy && (
                 <div className="p-5 rounded-2xl bg-khair-warmIvory/60 border border-khair-gold/30 space-y-2">
                   <span className="text-xs font-bold text-khair-botanical uppercase tracking-wider block">

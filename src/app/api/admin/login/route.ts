@@ -12,32 +12,51 @@ const loginSchema = z.object({
 });
 
 const VALID_ROLES: UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'EDITOR'];
+const AUTH_ERROR_MESSAGE = 'Invalid credentials or unauthorized account.';
 
 export async function POST(req: NextRequest) {
   try {
     const ip = getClientIp(req);
-    const rate = checkRateLimit(`admin_login:${ip}`, 10, 15 * 60 * 1000);
-    if (!rate.allowed) {
+    const ipRate = checkRateLimit(`admin_login_ip:${ip}`, 10, 15 * 60 * 1000);
+    if (!ipRate.allowed) {
       return NextResponse.json(
-        { error: `Too many login attempts. Try again in ${rate.retryAfterSeconds}s.` },
-        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+        { error: `Too many login attempts. Try again in ${ipRate.retryAfterSeconds}s.` },
+        { status: 429, headers: { 'Retry-After': String(ipRate.retryAfterSeconds) } }
       );
     }
 
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 });
+    }
+
     const { email, password } = loginSchema.parse(body);
+    const normalizedEmail = email.toLowerCase();
+
+    const emailRate = checkRateLimit(`admin_login_email:${normalizedEmail}`, 10, 15 * 60 * 1000);
+    if (!emailRate.allowed) {
+      return NextResponse.json(
+        { error: `Too many login attempts for this account. Try again in ${emailRate.retryAfterSeconds}s.` },
+        { status: 429, headers: { 'Retry-After': String(emailRate.retryAfterSeconds) } }
+      );
+    }
 
     const supabase = await createServerSupabaseClient();
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email,
+      email: normalizedEmail,
       password,
     });
 
     if (authError || !authData.user) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
+      await logAdminActivity({
+        userEmail: normalizedEmail,
+        action: 'LOGIN_FAILED',
+        entityType: 'auth',
+        metadata: { email: normalizedEmail, ip },
+      });
+      return NextResponse.json({ error: AUTH_ERROR_MESSAGE }, { status: 401 });
     }
 
     // Verify user holds an authorized staff role in profiles or user_roles
@@ -64,10 +83,15 @@ export async function POST(req: NextRequest) {
 
     if (!role) {
       await supabase.auth.signOut();
-      return NextResponse.json(
-        { error: 'Your account is not authorized to access the admin portal.' },
-        { status: 403 }
-      );
+      await logAdminActivity({
+        userId: authData.user.id,
+        userEmail: normalizedEmail,
+        action: 'LOGIN_FAILED',
+        entityType: 'auth',
+        entityId: authData.user.id,
+        metadata: { email: normalizedEmail, ip },
+      });
+      return NextResponse.json({ error: AUTH_ERROR_MESSAGE }, { status: 403 });
     }
 
     await logAdminActivity({

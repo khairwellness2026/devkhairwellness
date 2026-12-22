@@ -29,6 +29,7 @@ export default async function AdminAppointmentsPage() {
           <AppointmentsTableClient
             initialAppointments={appointments}
             departments={deptsByLoc.en}
+            canDelete={session.role === 'SUPER_ADMIN' || session.role === 'ADMIN'}
           />
         </div>
       </div>

@@ -12,6 +12,14 @@ cloudinary.config({
 
 export { cloudinary };
 
+export const ALLOWED_CLOUDINARY_FORMATS = 'jpg,jpeg,png,webp,avif,gif';
+
+const VALID_KHAIR_FOLDER_REGEX = /^khair(\/[a-z0-9_-]+)*$/i;
+
+export function isValidKhairFolder(folder: string): boolean {
+  return VALID_KHAIR_FOLDER_REGEX.test(folder);
+}
+
 export function generateUploadSignature(folder: string = 'khair/media') {
   const timestamp = Math.round(new Date().getTime() / 1000);
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
@@ -22,9 +30,15 @@ export function generateUploadSignature(folder: string = 'khair/media') {
     throw new Error('Cloudinary environment credentials not configured.');
   }
 
-  // Params to sign
-  const paramsToSign: Record<string, any> = {
-    folder,
+  const normalizedFolder = folder.trim();
+  if (!isValidKhairFolder(normalizedFolder)) {
+    throw new Error('Invalid upload folder. Folder must start with "khair".');
+  }
+
+  // Params to sign (must match FormData fields sent by client)
+  const paramsToSign: Record<string, string | number> = {
+    allowed_formats: ALLOWED_CLOUDINARY_FORMATS,
+    folder: normalizedFolder,
     timestamp,
   };
 
@@ -35,17 +49,30 @@ export function generateUploadSignature(folder: string = 'khair/media') {
     timestamp,
     apiKey,
     cloudName,
-    folder,
+    folder: normalizedFolder,
+    allowedFormats: ALLOWED_CLOUDINARY_FORMATS,
   };
 }
 
 export async function deleteCloudinaryAsset(publicId: string) {
-  const result = await cloudinary.uploader.destroy(publicId, { invalidate: true });
-  
-  // Also remove or update supabase media_assets
+  const trimmed = publicId.trim();
+  if (!trimmed.startsWith('khair/') || trimmed.includes('..')) {
+    throw new Error('Invalid Cloudinary public ID: must start with "khair/".');
+  }
+
+  const result = await cloudinary.uploader.destroy(trimmed, { invalidate: true });
+
+  if (result?.result !== 'ok' && result?.result !== 'not found') {
+    throw new Error(`Cloudinary asset deletion failed: ${result?.result || 'unknown error'}`);
+  }
+
+  // Also remove tracked record from supabase media_assets
   const client = getServiceRoleClient();
   if (client) {
-    await client.from('media_assets').delete().eq('public_id', publicId);
+    const { error } = await client.from('media_assets').delete().eq('public_id', trimmed);
+    if (error) {
+      console.error('Failed to remove media_assets record after Cloudinary delete:', error);
+    }
   }
 
   return result;

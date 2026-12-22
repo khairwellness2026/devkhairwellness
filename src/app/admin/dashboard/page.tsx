@@ -37,6 +37,7 @@ export default async function AdminDashboardPage() {
       title: 'Total Appointments',
       value: totalAppointments,
       subtitle: `${newAppointments} awaiting review`,
+      href: '/admin/appointments',
       icon: CalendarCheck,
       color: 'bg-emerald-500',
     },
@@ -44,6 +45,7 @@ export default async function AdminDashboardPage() {
       title: 'Contact Enquiries',
       value: submissions.length,
       subtitle: `${newSubmissions} new enquiries`,
+      href: '/admin/enquiries',
       icon: Mail,
       color: 'bg-blue-500',
     },
@@ -51,6 +53,7 @@ export default async function AdminDashboardPage() {
       title: 'Clinical Departments',
       value: departments.length,
       subtitle: `${departments.filter((d) => d.is_published).length} published in 3 languages`,
+      href: '/admin/departments',
       icon: Building2,
       color: 'bg-amber-500',
     },
@@ -58,6 +61,7 @@ export default async function AdminDashboardPage() {
       title: 'Medical Specialists',
       value: doctors.length,
       subtitle: `${doctors.filter((d) => d.is_published).length} active consultants`,
+      href: '/admin/doctors',
       icon: Users,
       color: 'bg-teal-500',
     },
@@ -75,12 +79,13 @@ export default async function AdminDashboardPage() {
 
         <div className="p-6 sm:p-8 space-y-8 max-w-7xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {stats.map((stat, idx) => {
+            {stats.map((stat) => {
               const Icon = stat.icon;
               return (
-                <div
-                  key={idx}
-                  className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm flex items-center justify-between"
+                <Link
+                  key={stat.title}
+                  href={stat.href}
+                  className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm hover:border-khair-gold/60 hover:shadow-md transition-all flex items-center justify-between"
                 >
                   <div className="space-y-1">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -92,11 +97,11 @@ export default async function AdminDashboardPage() {
                     <p className="text-[11px] text-gray-400 font-medium">{stat.subtitle}</p>
                   </div>
                   <div
-                    className={`w-12 h-12 rounded-2xl ${stat.color} text-white flex items-center justify-center shadow-md`}
+                    className={`w-12 h-12 rounded-2xl ${stat.color} text-white flex items-center justify-center shadow-md flex-shrink-0`}
                   >
                     <Icon className="w-6 h-6" />
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
@@ -195,17 +200,25 @@ export default async function AdminDashboardPage() {
                 <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
                   <span className="font-semibold text-gray-700">Gallery Assets</span>
                   <span className="font-bold text-khair-deepForest">
-                    {galleryImages.length} total ({galleryImages.filter((g) => g.is_published).length} published)
+                    {galleryImages.length} total (
+                    {galleryImages.filter((g) => g.is_published).length} published)
                   </span>
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Link
                   href="/admin/homepage"
-                  className="w-full py-3 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
+                  className="py-3 px-4 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
-                  <span>Manage Homepage CMS</span>
+                  <span>Homepage CMS</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/admin/enquiries"
+                  className="py-3 px-4 text-xs font-bold text-khair-deepForest bg-khair-warmIvory hover:bg-khair-softBeige border border-khair-gold/40 rounded-xl flex items-center justify-center gap-2 transition-all"
+                >
+                  <span>Enquiries ({newSubmissions} New)</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

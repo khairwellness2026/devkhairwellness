@@ -36,10 +36,17 @@ export async function POST(
   const { session, errorResponse } = await requireAdminApi(['SUPER_ADMIN', 'ADMIN', 'EDITOR']);
   if (errorResponse) return errorResponse;
 
+  let rawBody: unknown;
+  try {
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 });
+  }
+
   try {
     const { id } = await params;
     const validId = uuidSchema.parse(id);
-    const { note } = noteSchema.parse(await req.json());
+    const { note } = noteSchema.parse(rawBody);
 
     const created = await addAppointmentNote(validId, note, session.id);
 
@@ -51,7 +58,13 @@ export async function POST(
       entityId: validId,
     });
 
-    return NextResponse.json({ success: true, note: created });
+    return NextResponse.json({
+      success: true,
+      note: {
+        ...created,
+        created_by_email: session.email,
+      },
+    });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: err.issues[0]?.message || 'Invalid note' }, { status: 400 });

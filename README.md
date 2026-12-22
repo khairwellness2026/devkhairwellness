@@ -28,7 +28,7 @@ The platform reproduces the approved **KHAIR International** visual identity:
   1. `ayurveda-treatments`
   2. `physiotherapy-rehabilitation`
   3. `naturopathy-yoga`
-  4. `lifestyle-clinic`
+  4. `speech-therapy`
   5. `advanced-ano-rectal-clinic`
   6. `occupational-therapy`
 - `/[locale]/doctors` & `/[locale]/doctors/[slug]` — **Doctors Directory & Profile**: Qualifications, clinical experience, biography, and consultation booking.

@@ -3,24 +3,24 @@ import { z } from 'zod';
 import { createAppointment, getAppointments } from '@/services/appointmentService';
 import { requireAdminApi } from '@/lib/auth/admin';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
+import {
+  PHONE_REGEX,
+  getKolkataTodayIso,
+  normalizeLocalizedDigits,
+} from '@/components/forms/formUtils';
 
 const appointmentSchema = z.object({
   patient_name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
   phone: z
     .string()
     .trim()
-    .min(7, 'Please provide a valid phone number')
-    .max(25)
-    .regex(/^[+\d\s\-()]+$/, 'Phone number contains invalid characters'),
-  email: z.string().trim().email('Invalid email address').optional().or(z.literal('')),
+    .regex(PHONE_REGEX, 'Please provide a valid phone number'),
+  email: z.string().trim().max(254).email('Invalid email address').optional().or(z.literal('')),
   department_id: z.string().uuid().optional().or(z.literal('')),
   preferred_date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Please select a valid date (YYYY-MM-DD)')
-    .refine((val) => {
-      const today = new Date().toISOString().split('T')[0];
-      return val >= today;
-    }, 'Preferred date cannot be in the past'),
+    .refine((val) => val >= getKolkataTodayIso(), 'Preferred date cannot be in the past'),
   preferred_time: z.string().max(80).optional(),
   message: z.string().trim().max(1000).optional(),
   website: z.string().max(200).optional(), // Honeypot field
@@ -38,7 +38,18 @@ export async function POST(req: NextRequest) {
     }
 
     const json = await req.json();
-    const validated = appointmentSchema.parse(json);
+    const normalizedPayload =
+      json && typeof json === 'object'
+        ? {
+            ...json,
+            phone:
+              typeof json.phone === 'string'
+                ? normalizeLocalizedDigits(json.phone)
+                : json.phone,
+          }
+        : json;
+
+    const validated = appointmentSchema.parse(normalizedPayload);
 
     // Silent honeypot drop for bots
     if (validated.website && validated.website.trim().length > 0) {
@@ -71,6 +82,9 @@ export async function POST(req: NextRequest) {
         { error: 'Validation failed', details: err.issues },
         { status: 400 }
       );
+    }
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
     }
     console.error('Appointment submission error:', err);
     return NextResponse.json({ error: 'Submission failed. Please try again.' }, { status: 500 });

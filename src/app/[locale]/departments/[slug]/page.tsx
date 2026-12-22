@@ -5,18 +5,11 @@ import { getUITranslations } from '@/lib/i18n/translations';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getDepartmentBySlug, getDepartments, getSiteSettings } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
+import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
+import DepartmentIcon from '@/components/icons/DepartmentIcon';
 import {
-  CheckCircle2,
   ArrowRight,
   ChevronRight,
-  Leaf,
-  Activity,
-  Heart,
-  Stethoscope,
-  HandHelping,
-  Sparkles,
-  Shield,
-  Award,
   Phone,
   Calendar,
   Clock,
@@ -42,26 +35,8 @@ export async function generateMetadata({
     routePath: `/departments/${slug}`,
     fallbackTitle: dept.meta_title || `${dept.name} | KHAIR International`,
     fallbackDescription: dept.meta_description || dept.short_description,
-    fallbackImage: dept.hero_banner_url || dept.featured_image,
+    fallbackImage: dept.hero_banner_url || dept.hero_mobile_banner_url || dept.featured_image,
   });
-}
-
-function DeptIcon({ slug }: { slug: string }) {
-  const cls = 'w-6 h-6';
-  switch (slug) {
-    case 'ayurveda-treatments':
-      return <Leaf className={cls} />;
-    case 'physiotherapy-rehabilitation':
-      return <Activity className={cls} />;
-    case 'lifestyle-clinic':
-      return <Heart className={cls} />;
-    case 'advanced-ano-rectal-clinic':
-      return <Stethoscope className={cls} />;
-    case 'occupational-therapy':
-      return <HandHelping className={cls} />;
-    default:
-      return <Leaf className={cls} />;
-  }
 }
 
 export default async function DepartmentDetailPage({
@@ -85,49 +60,43 @@ export default async function DepartmentDetailPage({
   const related = allDepts.filter((d) => d.slug !== slug).slice(0, 3);
   const phonePrimary = settings?.phone_primary || '+91 94473 60870';
   const cleanPhone = phonePrimary.replace(/\s+/g, '');
-  const address = settings?.address_line || 'Kondotty / Kottakkal, Malappuram, Kerala, India';
+  const whatsappNumber = settings?.whatsapp_number || '+91 94473 60870';
+  const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
+  const address = settings?.address_line || t.defaultAddress;
+  const siteName = settings?.site_name || t.brandNameFallback;
+
+  const desktopHeroBanner = dept.hero_banner_url || dept.hero_mobile_banner_url;
+  const mobileHeroBanner =
+    dept.hero_mobile_banner_url && dept.hero_mobile_banner_url !== desktopHeroBanner
+      ? dept.hero_mobile_banner_url
+      : undefined;
+
+  const waDeptMessage = t.waDeptPrefillTemplate.replace('{department}', dept.name);
+  const deptImageAlt = t.deptImageAltTemplate.replace('{department}', dept.name);
 
   return (
     <div className="bg-white min-h-screen">
       {/* 1. Clinical Hero Banner */}
-      <section
-        className={`relative w-full overflow-hidden text-white py-16 sm:py-24 border-b border-khair-gold/30 ${
-          dept.hero_banner_url || dept.hero_mobile_banner_url
-            ? 'bg-[#03231A]'
-            : 'bg-gradient-to-br from-[#03231A] via-[#073D2C] to-[#0A4B37]'
-        }`}
-      >
-        {dept.hero_banner_url || dept.hero_mobile_banner_url ? (
+      <section className="relative w-full overflow-hidden text-white py-16 sm:py-24 bg-khair-deepForest border-b border-khair-gold/25">
+        {desktopHeroBanner ? (
           <>
-            {dept.hero_banner_url ? (
+            <picture className="absolute inset-0 w-full h-full pointer-events-none block">
+              {mobileHeroBanner && <source media="(max-width: 639px)" srcSet={mobileHeroBanner} />}
               <img
-                src={dept.hero_banner_url}
+                src={desktopHeroBanner}
                 alt={dept.name}
-                className="hidden sm:block absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+                fetchPriority="high"
+                className="w-full h-full object-cover object-center"
               />
-            ) : null}
+            </picture>
 
-            {dept.hero_mobile_banner_url || dept.hero_banner_url ? (
-              <img
-                src={dept.hero_mobile_banner_url || dept.hero_banner_url}
-                alt={dept.name}
-                className="block sm:hidden absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-              />
-            ) : null}
-
-            <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/35 to-black/15 pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#04241A]/85 via-[#04241A]/60 to-[#04241A]/25 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#04241A]/55 via-transparent to-[#04241A]/25 pointer-events-none" />
           </>
-        ) : (
-          <>
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-khair-gold/20 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-khair-botanical/25 blur-3xl pointer-events-none" />
-            <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-khair-gold/15 blur-3xl pointer-events-none" />
-          </>
-        )}
+        ) : null}
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 backdrop-blur-md border border-white/15 text-white/75 text-xs font-medium mb-6">
+          <nav className="flex flex-wrap items-center gap-2 text-white/75 text-xs font-medium mb-7">
             <Link href={`/${appLocale}`} className="hover:text-white transition-colors">
               {t.home}
             </Link>
@@ -139,50 +108,49 @@ export default async function DepartmentDetailPage({
             <span className="text-khair-goldLight font-semibold">{dept.name}</span>
           </nav>
 
-          <div className="max-w-3xl space-y-6">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-khair-gold animate-pulse" />
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-khair-goldLight">
+          <div className="max-w-3xl space-y-5">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="w-6 h-[1px] bg-khair-gold" />
+              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-khair-goldLight">
                 {t.clinicalSpecialtyBadge}
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white tracking-tight leading-[1.12] drop-shadow-md">
+            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[54px] font-bold text-white tracking-tight leading-[1.12]">
               {dept.name}
             </h1>
 
-            <p className="text-base sm:text-lg text-white/90 leading-relaxed font-normal max-w-2xl drop-shadow-sm">
+            <p className="text-sm sm:text-lg text-white/90 leading-relaxed font-normal max-w-2xl">
               {dept.short_description}
             </p>
 
-            <div className="pt-1 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs text-white">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/30 border border-white/20 backdrop-blur-md shadow-sm">
-                <Shield className="w-3.5 h-3.5 text-khair-gold" />
-                {t.evidenceBasedProtocols}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/30 border border-white/20 backdrop-blur-md shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-khair-gold" />
-                {t.kottakkalHeritageAyurveda}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/30 border border-white/20 backdrop-blur-md shadow-sm">
-                <Award className="w-3.5 h-3.5 text-khair-gold" />
-                {t.certifiedSpecialists}
-              </span>
+            <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-khair-warmIvory/85">
+              {[t.evidenceBasedProtocols, t.kottakkalHeritageAyurveda, t.certifiedSpecialists].map(
+                (label, idx) => (
+                  <span key={idx} className="inline-flex items-center gap-2 font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-khair-gold flex-shrink-0" />
+                    <span>{label}</span>
+                  </span>
+                )
+              )}
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="pt-3 flex flex-wrap items-center gap-3">
               <a
                 href="#book-consultation"
-                className="inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-bold text-khair-deepForest bg-gradient-to-r from-khair-gold via-khair-goldLight to-khair-gold hover:opacity-95 rounded-full shadow-lg shadow-black/20 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+                className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-semibold text-khair-deepForest bg-khair-warmIvory hover:bg-white rounded-full transition-colors cursor-pointer"
               >
                 <span>{t.bookConsultation}</span>
-                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                <ArrowRight className="w-4 h-4 text-khair-goldDark group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform" />
               </a>
               <a
-                href="#treatments"
-                className="inline-flex items-center gap-2 px-5 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/30 rounded-full transition-all backdrop-blur-md cursor-pointer"
+                href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(waDeptMessage)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full transition-colors cursor-pointer"
               >
-                <span>{t.exploreTherapies}</span>
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                <span>{t.chatOnWhatsApp}</span>
               </a>
             </div>
           </div>
@@ -199,14 +167,14 @@ export default async function DepartmentDetailPage({
                   <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-white/80">
                     <img
                       src={dept.featured_image}
-                      alt={`${dept.name} - KHAIR Clinical Care`}
+                      alt={deptImageAlt}
                       className="w-full h-auto object-contain block rounded-xl sm:rounded-2xl"
                     />
                   </div>
                   <div className="px-3 pt-3 pb-1 flex items-center justify-between text-xs text-gray-500">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-lg bg-khair-botanical/10 text-khair-botanical flex items-center justify-center flex-shrink-0">
-                        <DeptIcon slug={dept.slug} />
+                        <DepartmentIcon icon={dept.icon} slug={dept.slug} className="w-4 h-4" />
                       </div>
                       <span className="font-semibold text-khair-deepForest">{dept.name}</span>
                     </div>
@@ -266,73 +234,11 @@ export default async function DepartmentDetailPage({
         </div>
       </section>
 
-      {/* 3. Specialised Treatment Protocols */}
-      {dept.treatments && dept.treatments.length > 0 && (
-        <section id="treatments" className="py-16 sm:py-24 bg-[#FAF7EF] border-y border-khair-gold/25">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="text-center max-w-3xl mx-auto space-y-3">
-              <div className="inline-flex items-center justify-center gap-2.5">
-                <span className="w-6 h-[1.5px] bg-khair-gold" />
-                <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-khair-goldDark">
-                  {t.treatmentProtocolsBadge}
-                </span>
-                <span className="w-6 h-[1.5px] bg-khair-gold" />
-              </div>
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[40px] font-bold tracking-tight text-khair-deepForest">
-                {t.treatmentsOffered}
-              </h2>
-              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{t.treatmentsIntro}</p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {dept.treatments.map((treatment, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white rounded-2xl p-5 sm:p-6 border border-khair-softBeige/90 hover:border-khair-gold/60 shadow-sm hover:shadow-lg transition-all duration-300 flex items-start gap-4 group cursor-default"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0 group-hover:bg-khair-deepForest group-hover:text-white transition-colors duration-300 shadow-sm">
-                    <CheckCircle2 className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1 flex-1">
-                    <span className="text-[10px] font-mono font-bold text-khair-goldDark uppercase tracking-wider block">
-                      {t.protocolPrefix} #{String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="text-sm sm:text-base font-bold text-khair-deepForest group-hover:text-khair-botanical transition-colors leading-snug">
-                      {treatment}
-                    </h3>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-khair-gold/30 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left rtl:sm:text-right">
-              <div className="flex items-center gap-3">
-                <Shield className="w-6 h-6 text-khair-goldDark flex-shrink-0 hidden sm:block" />
-                <div>
-                  <p className="text-xs sm:text-sm font-bold text-khair-deepForest">
-                    {t.individualizedPlansTitle}
-                  </p>
-                  <p className="text-[11px] text-gray-500">{t.individualizedPlansDesc}</p>
-                </div>
-              </div>
-              <a
-                href="#book-consultation"
-                className="px-5 py-2.5 text-xs font-bold text-khair-deepForest bg-khair-warmIvory hover:bg-khair-softBeige rounded-full border border-khair-gold/50 shadow-sm transition-colors flex-shrink-0"
-              >
-                {t.inquireAboutTherapy}
-              </a>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 4. Consultation Booking */}
+      {/* 3. Consultation Booking */}
       <section
         id="book-consultation"
-        className="py-16 sm:py-24 bg-[#05261C] text-white relative overflow-hidden"
+        className="py-16 sm:py-24 bg-khair-deepForest text-white relative overflow-hidden"
       >
-        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-khair-gold/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-khair-botanical/20 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -377,9 +283,7 @@ export default async function DepartmentDetailPage({
                 <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
                   <MapPin className="w-5 h-5 text-khair-gold flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-bold text-white text-sm">
-                      {settings?.site_name || 'KHAIR International'}
-                    </p>
+                    <p className="font-bold text-white text-sm">{siteName}</p>
                     <p className="text-white/70 text-xs mt-0.5">{address}</p>
                   </div>
                 </div>
@@ -400,7 +304,7 @@ export default async function DepartmentDetailPage({
         </div>
       </section>
 
-      {/* 5. Explore Other Departments */}
+      {/* 4. Explore Other Departments */}
       {related.length > 0 && (
         <section className="py-16 sm:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -431,7 +335,7 @@ export default async function DepartmentDetailPage({
                 >
                   <div className="space-y-3.5">
                     <div className="w-10 h-10 rounded-xl bg-white border border-khair-gold/40 flex items-center justify-center text-khair-botanical shadow-sm group-hover:bg-khair-deepForest group-hover:text-white transition-colors duration-300">
-                      <DeptIcon slug={rel.slug} />
+                      <DepartmentIcon icon={rel.icon} slug={rel.slug} className="w-5 h-5" />
                     </div>
                     <div>
                       <h4 className="font-serif text-base font-bold text-khair-deepForest group-hover:text-khair-botanical transition-colors leading-snug">

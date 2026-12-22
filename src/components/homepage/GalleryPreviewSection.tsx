@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
+import { localizeHref } from '@/lib/security/rateLimit';
 import { GalleryImage, HomepageSection } from '@/types';
-import { ArrowRight, Building2, Stethoscope, Flower2, Trees, Image as ImageIcon } from 'lucide-react';
+import { ArrowRight, Image as ImageIcon } from 'lucide-react';
 
 interface GalleryPreviewProps {
   locale: AppLocale;
@@ -19,30 +20,23 @@ export default function GalleryPreviewSection({ locale, images, section }: Galle
   const heading = section?.title || t.glimpseOfCentre;
   const description = section?.description || t.galleryPreviewSubtitle;
   const ctaLabel = section?.cta_label || t.viewFullGallery;
-
-  const getPillIcon = (slug: string = '') => {
-    if (slug.includes('facilit')) return <Building2 className="w-3.5 h-3.5 text-khair-botanical" />;
-    if (slug.includes('treat')) return <Stethoscope className="w-3.5 h-3.5 text-khair-botanical" />;
-    if (slug.includes('activ')) return <Flower2 className="w-3.5 h-3.5 text-khair-botanical" />;
-    return <Trees className="w-3.5 h-3.5 text-khair-botanical" />;
-  };
+  const ctaHref = localizeHref(section?.cta_link, locale, '/gallery');
 
   return (
-    <section className="py-20 bg-khair-warmIvory/30 border-t border-b border-khair-softBeige/60">
+    <section className="py-16 sm:py-20 lg:py-24 bg-[#FAF7EF] border-y border-khair-softBeige">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
-          <div className="space-y-1.5 sm:space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2">
-              <span className="w-6 h-[1.5px] bg-khair-gold" />
-              <span className="text-xs font-bold tracking-widest uppercase text-khair-botanical">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-5 mb-10 sm:mb-12">
+          <div className="space-y-2.5 max-w-xl">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="w-6 h-[1px] bg-khair-gold" />
+              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-khair-botanical">
                 {badge}
               </span>
-              <span className="w-6 h-[1.5px] bg-khair-gold" />
             </div>
-            <h2 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight text-khair-deepForest">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-khair-deepForest leading-[1.15]">
               {heading}
             </h2>
-            <p className="text-xs sm:text-sm text-gray-600">{description}</p>
+            <p className="text-sm text-khair-charcoal/75 leading-relaxed">{description}</p>
           </div>
 
           <div className="flex items-center justify-between w-full sm:w-auto gap-4">
@@ -50,8 +44,8 @@ export default function GalleryPreviewSection({ locale, images, section }: Galle
               {t.swipeToExplore}
             </span>
             <Link
-              href={`/${locale}/gallery`}
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-semibold text-khair-deepForest bg-white hover:bg-khair-warmIvory border border-khair-gold/40 rounded-full shadow-sm transition-all group"
+              href={ctaHref}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-khair-deepForest bg-white hover:bg-khair-warmIvory border border-khair-softBeige hover:border-khair-gold/55 rounded-full transition-colors group flex-shrink-0"
             >
               <span>{ctaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5 text-khair-goldDark group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform" />
@@ -64,15 +58,15 @@ export default function GalleryPreviewSection({ locale, images, section }: Galle
             {displayImages.map((img) => (
               <Link
                 key={img.id}
-                href={`/${locale}/gallery`}
-                className="group relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 aspect-[4/3] bg-khair-softBeige/40 border border-khair-softBeige w-[76vw] xs:w-[68vw] sm:w-auto flex-shrink-0 snap-center"
+                href={ctaHref}
+                className="group relative rounded-2xl overflow-hidden aspect-[4/3] bg-khair-softBeige/50 border border-khair-softBeige w-[78vw] xs:w-[68vw] sm:w-auto flex-shrink-0 snap-center"
               >
                 {img.image_url ? (
                   <img
                     src={img.image_url}
                     alt={img.alt_text || img.title}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-khair-softBeige/40">
@@ -80,19 +74,23 @@ export default function GalleryPreviewSection({ locale, images, section }: Galle
                   </div>
                 )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent pointer-events-none" />
 
-                <div className="absolute bottom-3.5 sm:bottom-4 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-3 sm:px-4 py-1 sm:py-1.5 rounded-full border border-khair-softBeige shadow-md flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-                  {getPillIcon(img.category_slug || img.category_name || '')}
-                  <span className="text-[11px] sm:text-xs font-bold text-khair-deepForest">
-                    {img.category_name || img.title}
+                <div className="absolute bottom-4 inset-x-4 text-left rtl:text-right">
+                  {img.category_name && (
+                    <span className="block text-[10px] font-bold tracking-[0.18em] uppercase text-khair-goldLight mb-0.5">
+                      {img.category_name}
+                    </span>
+                  )}
+                  <span className="block font-serif text-base font-bold text-white leading-snug line-clamp-1">
+                    {img.title}
                   </span>
                 </div>
               </Link>
             ))}
           </div>
         ) : (
-          <div className="py-16 text-center bg-white rounded-3xl border border-khair-softBeige p-8 space-y-2">
+          <div className="py-16 text-center bg-white rounded-2xl border border-khair-softBeige p-8 space-y-2">
             <ImageIcon className="w-8 h-8 text-gray-400 mx-auto" />
             <p className="text-xs text-gray-500">{t.emptyNotice}</p>
           </div>

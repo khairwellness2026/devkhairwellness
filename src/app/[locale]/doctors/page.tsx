@@ -70,7 +70,9 @@ export default async function DoctorsPage({
                 <div>
                   <div className="flex items-center gap-4 mb-5">
                     <div className="w-16 h-16 rounded-2xl bg-white border border-khair-gold/40 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-inner group-hover:border-khair-deepForest transition-colors">
-                      {doc.photo_url && doc.photo_url.includes('/') && !doc.photo_url.includes('emblem') ? (
+                      {doc.photo_url &&
+                      doc.photo_url.includes('/') &&
+                      !doc.photo_url.endsWith('/khair-emblem.png') ? (
                         <img
                           src={doc.photo_url}
                           alt={doc.name}

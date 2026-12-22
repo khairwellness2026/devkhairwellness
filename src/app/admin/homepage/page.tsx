@@ -17,7 +17,7 @@ export default async function AdminHomepageCmsPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="Homepage CMS & Section Controls"
-          subtitle="Manage hero banners, multilingual section text, CTAs, and section visibility across EN / HI / AR"
+          subtitle="Manage hero banners, structured blocks, multilingual copy, visibility, and section order across EN / HI / AR"
         />
 
         <div className="p-6 sm:p-8 max-w-5xl">

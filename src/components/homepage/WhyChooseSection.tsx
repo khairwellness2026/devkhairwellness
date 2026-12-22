@@ -1,11 +1,39 @@
 import { AppLocale } from '@/lib/i18n/config';
 import { HomepageSection } from '@/types';
-import { ShieldCheck, Users, HeartHandshake, Building2 } from 'lucide-react';
+import {
+  ShieldCheck,
+  Users,
+  HeartHandshake,
+  Building2,
+  Leaf,
+  Activity,
+  Award,
+  Clock,
+} from 'lucide-react';
 
 interface WhyChooseProps {
   locale: AppLocale;
   section?: HomepageSection;
 }
+
+interface PillarItem {
+  title: string;
+  desc: string;
+  icon?: string;
+}
+
+const PILLAR_ICON_MAP = {
+  ShieldCheck,
+  Users,
+  HeartHandshake,
+  Building2,
+  Leaf,
+  Activity,
+  Award,
+  Clock,
+} as const;
+
+const FALLBACK_ICONS = [ShieldCheck, Users, HeartHandshake, Building2, Leaf, Activity, Award, Clock];
 
 export default function WhyChooseSection({ section }: WhyChooseProps) {
   if (!section || !section.is_visible) {
@@ -14,27 +42,25 @@ export default function WhyChooseSection({ section }: WhyChooseProps) {
 
   const badge = section.subtitle;
   const heading = section.title;
-  const rawPillars = Array.isArray(section.content) ? section.content : [];
+  const rawPillars: PillarItem[] = Array.isArray(section.content)
+    ? section.content
+        .filter(
+          (item: unknown): item is PillarItem =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            (Boolean((item as PillarItem).title) || Boolean((item as PillarItem).desc))
+        )
+        .slice(0, 8)
+    : [];
 
   const getPillarIcon = (iconName?: string, idx: number = 0) => {
-    switch (iconName) {
-      case 'ShieldCheck':
-        return <ShieldCheck className="w-5 h-5 text-khair-goldLight" />;
-      case 'Users':
-        return <Users className="w-5 h-5 text-khair-goldLight" />;
-      case 'HeartHandshake':
-        return <HeartHandshake className="w-5 h-5 text-khair-goldLight" />;
-      case 'Building2':
-        return <Building2 className="w-5 h-5 text-khair-goldLight" />;
-      default:
-        const icons = [
-          <ShieldCheck key="1" className="w-5 h-5 text-khair-goldLight" />,
-          <Users key="2" className="w-5 h-5 text-khair-goldLight" />,
-          <HeartHandshake key="3" className="w-5 h-5 text-khair-goldLight" />,
-          <Building2 key="4" className="w-5 h-5 text-khair-goldLight" />,
-        ];
-        return icons[idx % 4];
+    const cls = 'w-5 h-5 text-khair-goldLight';
+    if (iconName && iconName in PILLAR_ICON_MAP) {
+      const IconComp = PILLAR_ICON_MAP[iconName as keyof typeof PILLAR_ICON_MAP];
+      return <IconComp className={cls} strokeWidth={1.6} aria-hidden="true" />;
     }
+    const FallbackComp = FALLBACK_ICONS[idx % FALLBACK_ICONS.length];
+    return <FallbackComp className={cls} strokeWidth={1.6} aria-hidden="true" />;
   };
 
   if (rawPillars.length === 0 && !heading) {
@@ -42,60 +68,60 @@ export default function WhyChooseSection({ section }: WhyChooseProps) {
   }
 
   return (
-    <section className="py-6 sm:py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden bg-gradient-to-r from-khair-darkGreen via-khair-deepForest to-khair-darkGreen rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 lg:p-12 text-white shadow-2xl border border-khair-gold/20">
-        
-        {/* Subtle Decorative botanical curves */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-khair-botanical/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          
+    <section className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-khair-deepForest rounded-3xl p-7 sm:p-10 lg:p-14 text-white border border-khair-gold/25">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start lg:items-center">
           {/* Left Title Column */}
-          <div className="lg:col-span-4 space-y-2 border-b lg:border-b-0 lg:border-r rtl:lg:border-r-0 rtl:lg:border-l border-white/15 pb-5 lg:pb-0 lg:pr-8 rtl:lg:pr-0 rtl:lg:pl-8">
+          <div
+            className={
+              rawPillars.length > 0
+                ? 'lg:col-span-4 space-y-3 border-b lg:border-b-0 lg:border-r rtl:lg:border-r-0 rtl:lg:border-l border-white/15 pb-6 lg:pb-0 lg:pr-8 rtl:lg:pr-0 rtl:lg:pl-8'
+                : 'lg:col-span-12 space-y-3'
+            }
+          >
             {badge && (
-              <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-khair-goldLight">
-                {badge}
-              </span>
+              <div className="inline-flex items-center gap-2.5">
+                <span className="w-5 h-[1px] bg-khair-gold" />
+                <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-khair-goldLight">
+                  {badge}
+                </span>
+              </div>
             )}
             {heading && (
-              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.15]">
                 {heading}
               </h2>
             )}
             {section.description && (
-              <p className="text-xs text-khair-warmIvory/80 leading-relaxed font-light">
+              <p className="text-xs sm:text-sm text-khair-warmIvory/75 leading-relaxed">
                 {section.description}
               </p>
             )}
           </div>
 
-          {/* Right Pillars Grid — 2 columns on mobile, 4 columns on desktop */}
-          <div className="lg:col-span-8">
-            {rawPillars.length > 0 ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                {rawPillars.map((pillar: any, idx: number) => (
-                  <div key={idx} className="flex flex-col items-start space-y-1.5 sm:space-y-2 bg-white/5 sm:bg-transparent p-3 sm:p-0 rounded-2xl border border-white/5 sm:border-0">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center flex-shrink-0">
+          {/* Right Pillars Grid */}
+          {rawPillars.length > 0 && (
+            <div className="lg:col-span-8">
+              <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+                {rawPillars.map((pillar, idx) => (
+                  <div key={idx} className="flex flex-col items-start space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-white/[0.07] border border-white/10 flex items-center justify-center flex-shrink-0">
                       {getPillarIcon(pillar.icon, idx)}
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white tracking-wide leading-tight">
-                      {pillar.title}
-                    </h4>
-                    <p className="text-[10px] sm:text-[11px] text-khair-warmIvory/70 leading-relaxed">
-                      {pillar.desc}
-                    </p>
+                    <div className="space-y-1.5">
+                      <h4 className="font-serif text-lg font-bold text-white leading-snug">
+                        {pillar.title}
+                      </h4>
+                      <p className="text-xs text-khair-warmIvory/75 leading-relaxed">
+                        {pillar.desc}
+                      </p>
+                    </div>
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-khair-warmIvory/60 text-center">
-                Pillars content can be configured from the admin dashboard.
-              </div>
-            )}
-          </div>
-
+            </div>
+          )}
         </div>
-
       </div>
     </section>
   );

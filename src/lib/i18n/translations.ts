@@ -22,6 +22,35 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     consultationCTA: 'Book a Consultation Today',
     emptyNotice: 'No records published yet. Content can be added through the admin dashboard.',
     heroTrustLine: 'Kottakkal Heritage Ayurveda • Evidence-Based Modern Rehabilitation',
+    // Brand & Regional Fallbacks
+    brandNameFallback: 'KHAIR International',
+    brandTaglineFallback: 'Ayurveda • Physiotherapy • Wellbeing',
+    brandEmblemAlt: 'KHAIR International Emblem',
+    footerSubTaglineFallback:
+      'Kottakkal Heritage Ayurveda and Integrated Rehabilitation — where traditional healing meets modern medical science.',
+    footerCopyrightFallback: '© 2026 KHAIR Healthcare Centre. All Rights Reserved.',
+    kottakkalKerala: 'Kottakkal, Kerala',
+    defaultAddress: 'Kondotty / Kottakkal, Malappuram, Kerala, India',
+    defaultLocationDetails:
+      'Close to Calicut International Airport — Accessible by all means of transport with a calm and quiet environment for recovery and rest.',
+    defaultWorkingHours:
+      'Monday – Saturday: 8:00 AM – 7:00 PM | Sunday: Inpatient & Emergency Care',
+    defaultEffectiveDate: 'October 2026',
+    heroFallbackSubtitle: 'KOTTAKKAL HERITAGE AYURVEDA',
+    heroFallbackTitle: 'Holistic Healing & Complete Wellbeing',
+    heroFallbackDesc:
+      'Time-honoured Kottakkal Ayurvedic therapies integrated with modern physiotherapy and neurological rehabilitation.',
+    heroImageAlt: 'KHAIR Integrative Healthcare',
+    aboutHospitalAlt: 'KHAIR International Hospital',
+    deptImageAltTemplate: '{department} — KHAIR Clinical Care',
+    waDeptPrefillTemplate: 'Hello KHAIR International, I would like to enquire about {department}.',
+    // Accessibility Labels
+    toggleNavMenu: 'Toggle navigation menu',
+    selectLanguage: 'Select language',
+    closeWhatsappBox: 'Close WhatsApp enquiry box',
+    closeLightbox: 'Close gallery lightbox',
+    previousImage: 'Previous image',
+    nextImage: 'Next image',
     // Homepage Sections
     ourDepartmentsBadge: 'OUR DEPARTMENTS',
     departmentsHeadingPrefix: 'Comprehensive Care for Your',
@@ -33,6 +62,37 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     galleryPreviewSubtitle: 'Explore our facilities, treatments and the care experience at KHAIR.',
     swipeToExplore: 'Swipe to explore →',
     startHealingBadge: 'START YOUR HEALING JOURNEY',
+    // International Patients & Comfort Showcase + Live WhatsApp
+    intlPatientsBadge: 'INTERNATIONAL PATIENTS',
+    intlPatientsHeading: 'Services for International Patients',
+    intlPatientsDesc:
+      'Thoughtful residential stays and effortless arrival near Calicut International Airport, personally coordinated by our patient care desk.',
+    nearAirportTitle: 'Near to Airport',
+    nearAirportDesc:
+      'Located minutes from Calicut International Airport (CCJ), allowing a calm, direct arrival right after your flight.',
+    highQualityRoomsTitle: 'High Quality Rooms',
+    highQualityRoomsDesc:
+      'Quiet, spacious, well-appointed private rooms designed for restful inpatient recovery and family comfort.',
+    travelConvenienceTitle: 'Travel Convenience',
+    travelConvenienceDesc:
+      'Easy access by air, rail, and road — supported by coordinated airport pickup and local travel assistance.',
+    intlPerkAirportPickup: 'Airport Pickup & Transfers',
+    intlPerkMultilingual: 'Multilingual Care (EN · AR · HI)',
+    intlPerkPreArrival: 'Pre-Arrival Consultation & Stay Planning',
+    planYourVisit: 'Plan Your Visit',
+    liveWhatsappHeading: 'WhatsApp Enquiry',
+    liveWhatsappFloatingLabel: 'WhatsApp Enquiry',
+    waFloatingGreeting:
+      'Ask us directly on WhatsApp about rooms, airport pickup, or international patient stays.',
+    waTopicInternational: 'Services for International Patients',
+    waTopicRoomsAirport: 'Rooms & Airport Pickup',
+    waTopicConsultation: 'Book a Consultation',
+    waIntlPrefillMessage:
+      'Hello KHAIR International, I would like to enquire about services for international patients, treatment plans, and stay options.',
+    waRoomsPrefillMessage:
+      'Hello KHAIR International, I would like details about your high-quality rooms, airport pickup from Calicut International Airport, and travel convenience.',
+    waConsultPrefillMessage:
+      'Hello KHAIR International, I would like to enquire about booking a consultation.',
     // About Page
     aboutCentreBadge: 'ABOUT OUR CENTRE',
     aboutStoryHeading: 'Where Ancient Heritage Converges with Modern Science',
@@ -53,28 +113,16 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     ourClinicalDepartments: 'Our Clinical Departments',
     departmentsIntro:
       'Integrated healthcare combining time-tested Kottakkal Ayurvedic remedies with evidence-based physical and occupational rehabilitation.',
-    exploreDepartmentTreatments: 'Explore Department & Treatments',
     exploreDepartment: 'Explore Department',
     clinicalSpecialtyBadge: 'CLINICAL SPECIALTY & REHABILITATION',
     evidenceBasedProtocols: 'Evidence-Based Protocols',
     kottakkalHeritageAyurveda: 'Kottakkal Heritage Ayurveda',
     certifiedSpecialists: 'Certified Specialists',
     bookConsultation: 'Book Consultation',
-    exploreTherapies: 'Explore Therapies',
     centreOfExcellence: 'Centre of Clinical Excellence',
     clinicalCareOverview: 'CLINICAL CARE OVERVIEW',
     holisticPhilosophyHeading: 'Holistic Philosophy Meets Precision Healthcare',
-    treatmentProtocolsBadge: 'TREATMENT PROTOCOLS',
-    treatmentsOffered: 'Specialised Therapies & Clinical Protocols',
-    treatmentsIntro:
-      'Evidence-based regimens customized by senior medical consultants to address your symptoms, root causes, and sustained wellbeing.',
-    protocolPrefix: 'Protocol',
     individualizedPlansTitle: 'Individualized Treatment Plans Designed Per Patient',
-    individualizedPlansDesc:
-      'Each protocol is tailored to your unique Prakriti (constitution), clinical stage, and functional mobility goals.',
-    inquireAboutTherapy: 'Inquire About Therapy',
-    standardsOfExcellence: 'STANDARDS OF EXCELLENCE',
-    whyChooseDepartmentPrefix: 'Why Patients Choose KHAIR',
     consultationIntake: 'CONSULTATION INTAKE',
     scheduleWithTeam: 'Schedule a Consultation with our Team',
     scheduleIntakeDesc:
@@ -116,8 +164,9 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     hospitalLocation: 'Hospital Location',
     accessibilityHighlights: 'Accessibility Highlights:',
     openInGoogleMaps: 'Open in Google Maps',
-    // Form Labels
+    // Form Labels & Validation
     consultationBooking: 'Consultation Booking',
+    preferredDoctorLabel: 'Preferred Doctor',
     fullName: 'Patient Full Name',
     phoneNumber: 'Phone Number',
     emailAddress: 'Email Address (Optional)',
@@ -140,6 +189,21 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     errorTitle: 'Submission Error',
     errorMessage:
       'Could not submit your enquiry. Please check the fields or contact us directly via phone or WhatsApp.',
+    errValidationSummary: 'Please review the highlighted fields and try again.',
+    errRateLimited:
+      'Too many requests. Please wait a few minutes or contact us directly by phone or WhatsApp.',
+    errNameMin: 'Name must be at least 2 characters.',
+    errNameMax: 'Name must be 100 characters or fewer.',
+    errPhoneInvalid: 'Please enter a valid phone number (7–25 digits or phone symbols).',
+    errEmailInvalid: 'Please enter a valid email address.',
+    errDateRequired: 'Please select a preferred date.',
+    errDatePast: 'Preferred date cannot be in the past.',
+    errDepartmentInvalid: 'Please select a valid department.',
+    errTimeInvalid: 'Please select a valid time slot.',
+    errSubjectMax: 'Subject must be 150 characters or fewer.',
+    errMessageMax: 'Message exceeds the maximum length.',
+    errContactMessageMin: 'Message must be at least 5 characters.',
+    errContactMessageMax: 'Message must be 2,000 characters or fewer.',
     sendUsEnquiry: 'Send Us an Enquiry',
     subjectLabel: 'Subject',
     subjectPlaceholder: 'e.g. Treatment Inquiry, International Patient Stay',
@@ -150,6 +214,15 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     messageSentDesc:
       'Thank you for reaching out to KHAIR International. Our coordinators will review your enquiry and respond promptly.',
     sendAnotherMessage: 'Send Another Message',
+    // Error & 404 Pages
+    errorBoundaryTitle: 'Something went wrong',
+    errorBoundaryDesc:
+      'We encountered a temporary issue loading this page. Please try again or return to the homepage.',
+    tryAgain: 'Try Again',
+    error404Badge: 'ERROR 404',
+    pageNotFoundTitle: 'Page Not Found',
+    pageNotFoundDesc:
+      'The page you are looking for may have been moved or is no longer available.',
     // Legal & Footer
     legalInformation: 'LEGAL INFORMATION',
     effectiveDate: 'Effective Date:',
@@ -182,6 +255,37 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     consultationCTA: 'आज ही परामर्श बुक करें',
     emptyNotice: 'अभी तक कोई रिकॉर्ड प्रकाशित नहीं हुआ है। व्यवस्थापक पैनल से सामग्री जोड़ी जा सकती है।',
     heroTrustLine: 'कोट्टाक्कल विरासत आयुर्वेद • साक्ष्य-आधारित आधुनिक पुनर्वास',
+    // Brand & Regional Fallbacks
+    brandNameFallback: 'खैर इंटरनेशनल',
+    brandTaglineFallback: 'आयुर्वेद • फिजियोथेरेपी • संपूर्ण कल्याण',
+    brandEmblemAlt: 'खैर इंटरनेशनल प्रतीक',
+    footerSubTaglineFallback:
+      'कोट्टाक्कल विरासत आयुर्वेद एवं एकीकृत पुनर्वास — जहाँ पारंपरिक उपचार और आधुनिक चिकित्सा विज्ञान का संगम होता है।',
+    footerCopyrightFallback: '© 2026 खैर हेल्थकेयर सेंटर। सर्वाधिकार सुरक्षित।',
+    kottakkalKerala: 'कोट्टाक्कल, केरल',
+    defaultAddress: 'कोंडोट्टी / कोट्टाक्कल, मलप्पुरम, केरल, भारत',
+    defaultLocationDetails:
+      'कालीकट अंतर्राष्ट्रीय हवाई अड्डे के निकट — सभी परिवहन साधनों से सहज पहुंच और स्वास्थ्य लाभ हेतु शांत वातावरण।',
+    defaultWorkingHours:
+      'सोमवार – शनिवार: सुबह 8:00 – शाम 7:00 | रविवार: आवासीय एवं आपातकालीन देखभाल',
+    defaultEffectiveDate: 'अक्टूबर 2026',
+    heroFallbackSubtitle: 'कोट्टाक्कल विरासत आयुर्वेद',
+    heroFallbackTitle: 'समग्र उपचार और संपूर्ण कल्याण',
+    heroFallbackDesc:
+      'प्रामाणिक कोट्टाक्कल आयुर्वेदिक चिकित्सा का आधुनिक फिजियोथेरेपी और न्यूरोलॉजिकल पुनर्वास के साथ एकीकृत संयोजन।',
+    heroImageAlt: 'खैर एकीकृत स्वास्थ्य देखभाल',
+    aboutHospitalAlt: 'खैर इंटरनेशनल अस्पताल',
+    deptImageAltTemplate: '{department} — खैर क्लिनिकल देखभाल',
+    waDeptPrefillTemplate:
+      'नमस्ते खैर इंटरनेशनल, मैं {department} के बारे में जानकारी प्राप्त करना चाहता/चाहती हूँ।',
+    // Accessibility Labels
+    toggleNavMenu: 'नेविगेशन मेनू खोलें या बंद करें',
+    selectLanguage: 'भाषा चुनें',
+    closeWhatsappBox: 'व्हाट्सएप पूछताछ बॉक्स बंद करें',
+    closeLightbox: 'गैलरी पूर्वावलोकन बंद करें',
+    previousImage: 'पिछली छवि',
+    nextImage: 'अगली छवि',
+    // Homepage Sections
     ourDepartmentsBadge: 'हमारे विभाग',
     departmentsHeadingPrefix: 'आपके संपूर्ण स्वास्थ्य के लिए',
     departmentsHeadingAccent: 'व्यापक देखभाल',
@@ -192,6 +296,37 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     galleryPreviewSubtitle: 'खैर में हमारी सुविधाओं, उपचारों और देखभाल के अनुभव को जानें।',
     swipeToExplore: 'देखने के लिए स्वाइप करें →',
     startHealingBadge: 'अपनी उपचारात्मक यात्रा शुरू करें',
+    // International Patients & Comfort Showcase + Live WhatsApp
+    intlPatientsBadge: 'अंतर्राष्ट्रीय मरीज',
+    intlPatientsHeading: 'अंतर्राष्ट्रीय मरीजों के लिए सेवाएं',
+    intlPatientsDesc:
+      'कालीकट अंतर्राष्ट्रीय हवाई अड्डे के निकट आरामदायक आवासीय ठहराव और सहज आगमन — हमारी रोगी देखभाल टीम द्वारा व्यक्तिगत रूप से समन्वित।',
+    nearAirportTitle: 'हवाई अड्डे के निकट',
+    nearAirportDesc:
+      'कालीकट अंतर्राष्ट्रीय हवाई अड्डे से कुछ ही मिनटों की दूरी पर, जिससे उड़ान के बाद शांत और सुगम आगमन संभव हो।',
+    highQualityRoomsTitle: 'उच्च गुणवत्ता वाले कमरे',
+    highQualityRoomsDesc:
+      'शांत, स्वच्छ और सुसज्जित निजी कमरे, जो आरामदायक स्वास्थ्य लाभ और परिवार की सुविधा के लिए तैयार हैं।',
+    travelConvenienceTitle: 'यात्रा की सुविधा',
+    travelConvenienceDesc:
+      'सड़क, रेल और हवाई मार्ग से आसान पहुंच, साथ ही एयरपोर्ट पिकअप और स्थानीय परिवहन सहायता।',
+    intlPerkAirportPickup: 'एयरपोर्ट पिकअप व ट्रांसफर',
+    intlPerkMultilingual: 'बहुभाषी सहायता (EN · AR · HI)',
+    intlPerkPreArrival: 'आगमन पूर्व परामर्श व योजना',
+    planYourVisit: 'अपनी यात्रा की योजना बनाएं',
+    liveWhatsappHeading: 'व्हाट्सएप पूछताछ',
+    liveWhatsappFloatingLabel: 'व्हाट्सएप पूछताछ',
+    waFloatingGreeting:
+      'कमरों, एयरपोर्ट पिकअप या अंतर्राष्ट्रीय रोगी ठहराव के लिए सीधे व्हाट्सएप पर पूछें।',
+    waTopicInternational: 'अंतर्राष्ट्रीय मरीजों के लिए सेवाएं',
+    waTopicRoomsAirport: 'कमरे एवं एयरपोर्ट पिकअप',
+    waTopicConsultation: 'परामर्श बुक करें',
+    waIntlPrefillMessage:
+      'नमस्ते खैर इंटरनेशनल, मैं अंतर्राष्ट्रीय मरीजों के लिए सेवाओं, उपचार योजनाओं और ठहराव के विकल्पों के बारे में जानकारी चाहता/चाहती हूँ।',
+    waRoomsPrefillMessage:
+      'नमस्ते खैर इंटरनेशनल, कृपया उच्च गुणवत्ता वाले कमरों और कालीकट एयरपोर्ट से पिकअप व यात्रा सुविधा की जानकारी दें।',
+    waConsultPrefillMessage:
+      'नमस्ते खैर इंटरनेशनल, मैं डॉक्टर परामर्श बुक करने के बारे में जानकारी चाहता/चाहती हूँ।',
     aboutCentreBadge: 'हमारे केंद्र के बारे में',
     aboutStoryHeading: 'जहाँ प्राचीन विरासत और आधुनिक विज्ञान का संगम होता है',
     healthcarePhilosophy: 'चिकित्सा दर्शन',
@@ -210,28 +345,16 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     ourClinicalDepartments: 'हमारे चिकित्सा विभाग',
     departmentsIntro:
       'प्रामाणिक कोट्टाक्कल आयुर्वेदिक उपचार और साक्ष्य-आधारित शारीरिक एवं ऑक्यूपेशनल पुनर्वास का एकीकृत संयोजन।',
-    exploreDepartmentTreatments: 'विभाग और उपचार देखें',
     exploreDepartment: 'विभाग देखें',
     clinicalSpecialtyBadge: 'विशिष्ट चिकित्सा एवं पुनर्वास',
     evidenceBasedProtocols: 'साक्ष्य-आधारित प्रोटोकॉल',
     kottakkalHeritageAyurveda: 'कोट्टाक्कल विरासत आयुर्वेद',
     certifiedSpecialists: 'प्रमाणित विशेषज्ञ',
     bookConsultation: 'परामर्श बुक करें',
-    exploreTherapies: 'उपचार देखें',
     centreOfExcellence: 'नैदानिक उत्कृष्टता केंद्र',
     clinicalCareOverview: 'नैदानिक देखभाल अवलोकन',
     holisticPhilosophyHeading: 'समग्र दर्शन और आधुनिक सटीक स्वास्थ्य सेवा',
-    treatmentProtocolsBadge: 'उपचार प्रोटोकॉल',
-    treatmentsOffered: 'प्रमुख उपचार एवं नैदानिक प्रोटोकॉल',
-    treatmentsIntro:
-      'हमारे वरिष्ठ चिकित्सा सलाहकारों द्वारा आपकी प्रकृति और लक्षणों के अनुसार तैयार व्यक्तिगत उपचार योजनाएं।',
-    protocolPrefix: 'प्रोटोकॉल',
     individualizedPlansTitle: 'प्रत्येक रोगी के लिए व्यक्तिगत उपचार योजना',
-    individualizedPlansDesc:
-      'प्रत्येक प्रोटोकॉल आपकी प्रकृति, नैदानिक स्थिति और पुनर्वास लक्ष्यों के अनुसार तैयार किया जाता है।',
-    inquireAboutTherapy: 'उपचार के बारे में पूछें',
-    standardsOfExcellence: 'उत्कृष्टता के मानक',
-    whyChooseDepartmentPrefix: 'खैर को क्यों चुनें —',
     consultationIntake: 'परामर्श पंजीकरण',
     scheduleWithTeam: 'हमारी विशेषज्ञ टीम के साथ परामर्श बुक करें',
     scheduleIntakeDesc:
@@ -270,6 +393,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     accessibilityHighlights: 'पहुंच सुविधा:',
     openInGoogleMaps: 'गूगल मैप्स में खोलें',
     consultationBooking: 'परामर्श बुकिंग',
+    preferredDoctorLabel: 'पसंदीदा चिकित्सक',
     fullName: 'मरीज का पूरा नाम',
     phoneNumber: 'फोन नंबर',
     emailAddress: 'ईमेल पता (वैकल्पिक)',
@@ -292,6 +416,21 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     errorTitle: 'सबमिशन त्रुटि',
     errorMessage:
       'आपका अनुरोध सबमिट नहीं हो सका। कृपया विवरण जांचें या सीधे फोन या व्हाट्सएप पर संपर्क करें।',
+    errValidationSummary: 'कृपया चिह्नित फ़ील्ड की जांच करें और पुनः प्रयास करें।',
+    errRateLimited:
+      'बहुत अधिक अनुरोध भेजे गए हैं। कृपया कुछ मिनट प्रतीक्षा करें या सीधे फोन या व्हाट्सएप पर संपर्क करें।',
+    errNameMin: 'नाम कम से कम 2 अक्षरों का होना चाहिए।',
+    errNameMax: 'नाम 100 अक्षरों से अधिक नहीं हो सकता।',
+    errPhoneInvalid: 'कृपया एक मान्य फोन नंबर दर्ज करें (7–25 अंक)।',
+    errEmailInvalid: 'कृपया एक मान्य ईमेल पता दर्ज करें।',
+    errDateRequired: 'कृपया पसंदीदा तारीख चुनें।',
+    errDatePast: 'पसंदीदा तारीख बीते हुए कल की नहीं हो सकती।',
+    errDepartmentInvalid: 'कृपया एक मान्य विभाग चुनें।',
+    errTimeInvalid: 'कृपया एक मान्य समय स्लॉट चुनें।',
+    errSubjectMax: 'विषय 150 अक्षरों से अधिक नहीं हो सकता।',
+    errMessageMax: 'संदेश अधिकतम सीमा से अधिक लंबा है।',
+    errContactMessageMin: 'संदेश कम से कम 5 अक्षरों का होना चाहिए।',
+    errContactMessageMax: 'संदेश 2,000 अक्षरों से अधिक नहीं हो सकता।',
     sendUsEnquiry: 'हमें संदेश भेजें',
     subjectLabel: 'विषय',
     subjectPlaceholder: 'जैसे: उपचार पूछताछ, आवासीय पुनर्वास',
@@ -301,6 +440,15 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     messageSentTitle: 'संदेश सफलतापूर्वक भेजा गया',
     messageSentDesc: 'खैर इंटरनेशनल से संपर्क करने के लिए धन्यवाद। हमारी टीम शीघ्र ही उत्तर देगी।',
     sendAnotherMessage: 'एक और संदेश भेजें',
+    // Error & 404 Pages
+    errorBoundaryTitle: 'कुछ त्रुटि हो गई',
+    errorBoundaryDesc:
+      'इस पेज को लोड करने में अस्थायी समस्या आई है। कृपया पुनः प्रयास करें या होम पेज पर लौटें।',
+    tryAgain: 'पुनः प्रयास करें',
+    error404Badge: 'त्रुटि 404',
+    pageNotFoundTitle: 'पेज नहीं मिला',
+    pageNotFoundDesc:
+      'आप जिस पेज की तलाश कर रहे हैं वह संभवतः हटा दिया गया है या अब उपलब्ध नहीं है।',
     legalInformation: 'कानूनी जानकारी',
     effectiveDate: 'प्रभावी तिथि:',
     quickLinks: 'त्वरित लिंक',
@@ -332,6 +480,36 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     consultationCTA: 'احجز استشارتك الطبية اليوم',
     emptyNotice: 'لا توجد بيانات منشورة حالياً. يمكن لإدارة الموقع إضافة المحتوى عبر لوحة التحكم.',
     heroTrustLine: 'تراث كوتاكال للأيورفيدا • إعادة التأهيل الطبي الحديث القائم على الأدلة',
+    // Brand & Regional Fallbacks
+    brandNameFallback: 'مركز خير الدولي',
+    brandTaglineFallback: 'الأيورفيدا • العلاج الطبيعي • العافية',
+    brandEmblemAlt: 'شعار مركز خير الدولي',
+    footerSubTaglineFallback:
+      'تراث كوتاكال للأيورفيدا وإعادة التأهيل المتكامل — حيث يلتقي الشفاء الأصيل بالعلم الطبي الحديث.',
+    footerCopyrightFallback: '© 2026 مركز خير للرعاية الصحية. جميع الحقوق محفوظة.',
+    kottakkalKerala: 'كوتاكال، كيرالا',
+    defaultAddress: 'كوندوتي / كوتاكال، مالابورام، كيرالا، الهند',
+    defaultLocationDetails:
+      'بالقرب من مطار كاليكوت الدولي — يسهل الوصول إليه بجميع وسائل النقل في بيئة هادئة ومريحة للتعافي والراحة.',
+    defaultWorkingHours:
+      'الإثنين – السبت: 8:00 صباحاً – 7:00 مساءً | الأحد: الرعاية الداخلية والطوارئ',
+    defaultEffectiveDate: 'أكتوبر 2026',
+    heroFallbackSubtitle: 'تراث كوتاكال للأيورفيدا',
+    heroFallbackTitle: 'رعاية استشفائية شاملة وعافية متكاملة',
+    heroFallbackDesc:
+      'علاجات أيورفيدا كوتاكال الأصيلة المتكاملة مع العلاج الطبيعي الحديث وبرامج التأهيل العصبي.',
+    heroImageAlt: 'الرعاية الصحية المتكاملة في مركز خير',
+    aboutHospitalAlt: 'مستشفى مركز خير الدولي',
+    deptImageAltTemplate: '{department} — الرعاية السريرية في مركز خير',
+    waDeptPrefillTemplate: 'مرحباً مركز خير الدولي، أرغب في الاستفسار عن قسم {department}.',
+    // Accessibility Labels
+    toggleNavMenu: 'فتح أو إغلاق قائمة التنقل',
+    selectLanguage: 'اختر اللغة',
+    closeWhatsappBox: 'إغلاق نافذة استفسار واتساب',
+    closeLightbox: 'إغلاق عارض الصور',
+    previousImage: 'الصورة السابقة',
+    nextImage: 'الصورة التالية',
+    // Homepage Sections
     ourDepartmentsBadge: 'أقسامنا الطبية',
     departmentsHeadingPrefix: 'رعاية شاملة لصحتك و',
     departmentsHeadingAccent: 'عافيتك الكاملة',
@@ -342,6 +520,37 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     galleryPreviewSubtitle: 'اكتشف مرافقنا الطبية وجلسات العلاج والبيئة الهادئة في مركز خير.',
     swipeToExplore: 'اسحب للاستكشاف ←',
     startHealingBadge: 'ابدأ رحلة التعافي',
+    // International Patients & Comfort Showcase + Live WhatsApp
+    intlPatientsBadge: 'المرضى الدوليون',
+    intlPatientsHeading: 'خدمات للمرضى الدوليين',
+    intlPatientsDesc:
+      'إقامة علاجية مريحة ووصول سلس بالقرب من مطار كاليكوت الدولي، بتنسيق شخصي كامل من مكتب رعاية المرضى.',
+    nearAirportTitle: 'قريب من المطار',
+    nearAirportDesc:
+      'على بُعد دقائق فقط من مطار كاليكوت الدولي لضمان وصول هادئ ومباشر بعد رحلتك.',
+    highQualityRoomsTitle: 'غرف عالية الجودة',
+    highQualityRoomsDesc:
+      'غرف خاصة واسعة وهادئة ومجهزة بعناية لراحة المريض ومرافقيه طوال فترة الاستشفاء.',
+    travelConvenienceTitle: 'سهولة التنقل',
+    travelConvenienceDesc:
+      'وصول سهل بجميع وسائل النقل مع تنسيق الاستقبال من المطار والمواصلات المحلية.',
+    intlPerkAirportPickup: 'الاستقبال من المطار والمواصلات',
+    intlPerkMultilingual: 'رعاية متعددة اللغات (AR · EN · HI)',
+    intlPerkPreArrival: 'استشارة وتخطيط قبل السفر',
+    planYourVisit: 'خطط لزيارتك',
+    liveWhatsappHeading: 'استفسار واتساب',
+    liveWhatsappFloatingLabel: 'استفسار واتساب',
+    waFloatingGreeting:
+      'تواصل معنا مباشرة عبر واتساب للاستفسار عن الغرف أو الاستقبال من المطار أو إقامة المرضى الدوليين.',
+    waTopicInternational: 'خدمات المرضى الدوليين',
+    waTopicRoomsAirport: 'الغرف والاستقبال من المطار',
+    waTopicConsultation: 'حجز استشارة طبية',
+    waIntlPrefillMessage:
+      'مرحباً مركز خير الدولي، أرغب في الاستفسار عن خدمات المرضى الدوليين وخطط العلاج وخيارات الإقامة.',
+    waRoomsPrefillMessage:
+      'مرحباً مركز خير الدولي، أرغب في معرفة تفاصيل الغرف عالية الجودة وخدمة الاستقبال من مطار كاليكوت الدولي.',
+    waConsultPrefillMessage:
+      'مرحباً مركز خير الدولي، أرغب في الاستفسار عن حجز موعد استشارة طبية.',
     aboutCentreBadge: 'عن مركزنا',
     aboutStoryHeading: 'حيث يلتقي التراث الأصيل بدقة العلم الحديث',
     healthcarePhilosophy: 'فلسفتنا العلاجية',
@@ -360,28 +569,16 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     ourClinicalDepartments: 'أقسامنا الطبية المتخصصة',
     departmentsIntro:
       'رعاية صحية تكاملية تجمع بين أصالة طب أيورفيدا كوتاكال وأحدث بروتوكولات العلاج الطبيعي والوظيفي.',
-    exploreDepartmentTreatments: 'استكشف القسم والعلاجات',
     exploreDepartment: 'استكشف القسم',
     clinicalSpecialtyBadge: 'تخصص طبي وإعادة تأهيل',
     evidenceBasedProtocols: 'بروتوكولات علمية معتمدة',
     kottakkalHeritageAyurveda: 'تراث كوتاكال للأيورفيدا',
     certifiedSpecialists: 'أطباء وأخصائيون معتمدون',
     bookConsultation: 'احجز استشارة',
-    exploreTherapies: 'استكشف العلاجات',
     centreOfExcellence: 'مركز التميز السريري',
     clinicalCareOverview: 'نظرة عامة على الرعاية',
     holisticPhilosophyHeading: 'فلسفة شمولية تلتقي بدقة الرعاية الحديثة',
-    treatmentProtocolsBadge: 'البروتوكولات العلاجية',
-    treatmentsOffered: 'أبرز العلاجات والبروتوكولات التخصصية',
-    treatmentsIntro:
-      'خطط علاجية مخصصة يشرف عليها كبار الاستشاريين لمعالجة الأسباب الجذرية وتحقيق الشفاء المستدام.',
-    protocolPrefix: 'بروتوكول',
     individualizedPlansTitle: 'خطط علاجية مخصصة لكل مريض',
-    individualizedPlansDesc:
-      'يتم تصميم كل برنامج علاجي وفقاً لطبيعة الجسم والحالة السريرية وأهداف استعادة الحركة.',
-    inquireAboutTherapy: 'استفسر عن العلاج',
-    standardsOfExcellence: 'معايير التميز الطبي',
-    whyChooseDepartmentPrefix: 'لماذا يختار المرضى مركز خير —',
     consultationIntake: 'حجز استشارة طبية',
     scheduleWithTeam: 'احجز موعد استشارة مع فريقنا الطبي',
     scheduleIntakeDesc:
@@ -420,6 +617,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     accessibilityHighlights: 'مميزات الموقع وسهولة الوصول:',
     openInGoogleMaps: 'فتح في خرائط جوجل',
     consultationBooking: 'حجز استشارة',
+    preferredDoctorLabel: 'الطبيب المفضل',
     fullName: 'اسم المريض بالكامل',
     phoneNumber: 'رقم الهاتف / الواتساب',
     emailAddress: 'البريد الإلكتروني (اختياري)',
@@ -442,6 +640,21 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     errorTitle: 'خطأ في الإرسال',
     errorMessage:
       'تعذر إرسال الطلب. يرجى التأكد من البيانات أو الاتصال بنا مباشرة عبر الهاتف أو الواتساب.',
+    errValidationSummary: 'يرجى مراجعة الحقول المحددة والمحاولة مرة أخرى.',
+    errRateLimited:
+      'تم إرسال عدد كبير جداً من الطلبات. يرجى الانتظار بضع دقائق أو التواصل معنا عبر الهاتف أو واتساب.',
+    errNameMin: 'يجب أن يتكون الاسم من حرفين على الأقل.',
+    errNameMax: 'يجب ألا يتجاوز الاسم 100 حرف.',
+    errPhoneInvalid: 'يرجى إدخال رقم هاتف صحيح (من 7 إلى 25 رقماً).',
+    errEmailInvalid: 'يرجى إدخال عنوان بريد إلكتروني صحيح.',
+    errDateRequired: 'يرجى اختيار التاريخ المفضل.',
+    errDatePast: 'لا يمكن اختيار تاريخ في الماضي.',
+    errDepartmentInvalid: 'يرجى اختيار قسم طبي صحيح.',
+    errTimeInvalid: 'يرجى اختيار فترة زمنية صحيحة.',
+    errSubjectMax: 'يجب ألا يتجاوز الموضوع 150 حرفاً.',
+    errMessageMax: 'تجاوزت الرسالة الحد الأقصى المسموح به.',
+    errContactMessageMin: 'يجب أن تتكون الرسالة من 5 أحرف على الأقل.',
+    errContactMessageMax: 'يجب ألا تتجاوز الرسالة 2,000 حرف.',
     sendUsEnquiry: 'أرسل لنا استفسارك',
     subjectLabel: 'الموضوع',
     subjectPlaceholder: 'مثال: استفسار علاجي، إقامة للمرضى الدوليين',
@@ -451,6 +664,15 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     messageSentTitle: 'تم إرسال رسالتك بنجاح',
     messageSentDesc: 'شكراً لتواصلك مع مركز خير الدولي. سيقوم فريقنا بمراجعة استفسارك والرد قريباً.',
     sendAnotherMessage: 'إرسال رسالة أخرى',
+    // Error & 404 Pages
+    errorBoundaryTitle: 'حدث خطأ غير متوقع',
+    errorBoundaryDesc:
+      'واجهنا مشكلة مؤقتة أثناء تحميل هذه الصفحة. يرجى المحاولة مرة أخرى أو العودة إلى الصفحة الرئيسية.',
+    tryAgain: 'حاول مرة أخرى',
+    error404Badge: 'خطأ 404',
+    pageNotFoundTitle: 'الصفحة غير موجودة',
+    pageNotFoundDesc:
+      'قد تكون الصفحة التي تبحث عنها قد نُقلت أو لم تعد متوفرة.',
     legalInformation: 'معلومات قانونية',
     effectiveDate: 'تاريخ السريان:',
     quickLinks: 'روابط سريعة',

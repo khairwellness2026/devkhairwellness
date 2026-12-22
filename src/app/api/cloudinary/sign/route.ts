@@ -3,6 +3,8 @@ import { generateUploadSignature } from '@/lib/cloudinary';
 import { requireAdminApi } from '@/lib/auth/admin';
 
 const VALID_FOLDERS = [
+  'khair',
+  'khair/media',
   'khair/branding',
   'khair/homepage',
   'khair/departments',
@@ -20,7 +22,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const folder = typeof body.folder === 'string' ? body.folder : 'khair/uploads';
+    const folder = typeof body.folder === 'string' ? body.folder.trim() : 'khair/uploads';
     const safeFolder = VALID_FOLDERS.includes(folder) ? folder : 'khair/uploads';
 
     const signData = generateUploadSignature(safeFolder);

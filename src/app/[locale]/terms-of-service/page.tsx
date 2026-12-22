@@ -3,6 +3,7 @@ import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getPageContent, getSeoMetadata } from '@/services/contentService';
+import LegalBodyRenderer from '@/components/layout/LegalBodyRenderer';
 import type { Metadata } from 'next';
 
 export const revalidate = 60;
@@ -14,14 +15,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const appLocale: AppLocale = isValidLocale(locale) ? locale : 'en';
-  const seo = await getSeoMetadata('/terms-of-service', appLocale);
+  const [seo, page] = await Promise.all([
+    getSeoMetadata('/terms-of-service', appLocale),
+    getPageContent('terms-of-service', appLocale),
+  ]);
 
   return buildPageMetadata({
     locale: appLocale,
     routePath: '/terms-of-service',
     seo,
-    fallbackTitle: 'Terms of Service | KHAIR International',
+    fallbackTitle: page?.meta_title || 'Terms of Service | KHAIR International',
     fallbackDescription:
+      page?.meta_description ||
       'Terms of use for the KHAIR International website and clinical consultation enquiry service.',
   });
 }
@@ -83,7 +88,9 @@ export default async function TermsOfServicePage({
 
   const page = await getPageContent('terms-of-service', appLocale);
   const bodyText = typeof page?.content?.body === 'string' ? page.content.body.trim() : '';
-  const effectiveDate = page?.content?.effective_date || 'October 2026';
+  const effectiveDate =
+    (typeof page?.content?.effective_date === 'string' && page.content.effective_date.trim()) ||
+    t.defaultEffectiveDate;
 
   return (
     <div className="bg-white py-16 sm:py-20">
@@ -101,9 +108,7 @@ export default async function TermsOfServicePage({
         </div>
 
         {bodyText ? (
-          <div className="text-sm text-gray-700 space-y-4 leading-relaxed whitespace-pre-line">
-            {bodyText}
-          </div>
+          <LegalBodyRenderer body={bodyText} />
         ) : (
           <div className="text-sm text-gray-700 space-y-6 leading-relaxed">
             {DEFAULT_SECTIONS[appLocale].map((sec, idx) => (

@@ -3,7 +3,8 @@ import { AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
 import { localizeHref } from '@/lib/security/rateLimit';
 import { HomepageSection, SiteSettings } from '@/types';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
 
 interface AppointmentCtaProps {
   locale: AppLocale;
@@ -26,39 +27,40 @@ export default function AppointmentCtaSection({ locale, section, settings }: App
   const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
 
   return (
-    <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden bg-gradient-to-r from-khair-darkGreen via-khair-deepForest to-khair-darkGreen rounded-[2.5rem] p-8 sm:p-12 lg:p-14 shadow-2xl border border-khair-gold/30">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-khair-gold/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="space-y-3 text-center lg:text-left rtl:lg:text-right max-w-2xl">
-            <span className="text-xs font-bold tracking-widest uppercase text-khair-goldLight block">
-              {subtitle}
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+    <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-khair-deepForest rounded-3xl p-8 sm:p-12 lg:p-14 border border-khair-gold/25">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="w-5 h-[1px] bg-khair-gold" />
+              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-khair-goldLight">
+                {subtitle}
+              </span>
+            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15]">
               {title}
             </h2>
-            <p className="text-sm sm:text-base text-khair-warmIvory/80 leading-relaxed font-light">
+            <p className="text-sm sm:text-[15px] text-khair-warmIvory/80 leading-relaxed">
               {description}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 flex-shrink-0 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-shrink-0 w-full lg:w-auto">
             <Link
               href={ctaHref}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold text-khair-deepForest bg-gradient-to-r from-khair-goldLight via-khair-gold to-khair-goldDark hover:brightness-105 rounded-full shadow-lg transition-all transform hover:-translate-y-0.5"
+              className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold text-khair-deepForest bg-khair-warmIvory hover:bg-white rounded-full transition-colors"
             >
               <span>{ctaLabel}</span>
-              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              <ArrowRight className="w-4 h-4 text-khair-goldDark group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform" />
             </Link>
 
             <a
-              href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent('Hello KHAIR International, I would like to enquire about a consultation.')}`}
+              href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(t.waConsultPrefillMessage)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-full backdrop-blur-sm transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/25 rounded-full transition-colors"
             >
-              <MessageCircle className="w-4 h-4 text-emerald-400" />
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
               <span>{whatsappLabel}</span>
             </a>
           </div>

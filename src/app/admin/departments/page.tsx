@@ -17,7 +17,7 @@ export default async function AdminDepartmentsPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader
           title="Departments & Clinical Specialities"
-          subtitle="Manage departments, treatments, multilingual translations, and publication states"
+          subtitle="Manage departments, icons, ordering, SEO metadata, multilingual translations, and publication states"
         />
 
         <div className="p-6 sm:p-8 max-w-7xl">

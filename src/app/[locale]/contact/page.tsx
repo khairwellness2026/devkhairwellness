@@ -2,10 +2,12 @@ import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
 import { buildPageMetadata } from '@/lib/seo/metadata';
+import { sanitizeHttpUrl } from '@/lib/security/rateLimit';
 import { getSiteSettings, getDepartments, getPageContent, getSeoMetadata } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
 import ContactForm from '@/components/forms/ContactForm';
-import { Phone, Mail, MapPin, Clock, MessageCircle, Navigation } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, Navigation, ArrowRight } from 'lucide-react';
+import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
 import type { Metadata } from 'next';
 
 export const revalidate = 60;
@@ -17,14 +19,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const appLocale: AppLocale = isValidLocale(locale) ? locale : 'en';
-  const seo = await getSeoMetadata('/contact', appLocale);
+  const [seo, page] = await Promise.all([
+    getSeoMetadata('/contact', appLocale),
+    getPageContent('contact', appLocale),
+  ]);
 
   return buildPageMetadata({
     locale: appLocale,
     routePath: '/contact',
     seo,
-    fallbackTitle: 'Contact & Location | KHAIR International, Kerala',
+    fallbackTitle: page?.meta_title || 'Contact & Location | KHAIR International, Kerala',
     fallbackDescription:
+      page?.meta_description ||
       'Get in touch with KHAIR International in Kottakkal, Kerala. Call +91 94473 60870 or book appointments online.',
   });
 }
@@ -50,14 +56,16 @@ export default async function ContactPage({
   const whatsappNumber = settings?.whatsapp_number || '+91 94473 60870';
   const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
   const email = settings?.email || 'info@khair.in';
-  const address = settings?.address_line || 'Kondotty / Kottakkal, Malappuram, Kerala, India';
-  const locationDetails =
-    settings?.location_details ||
-    'Close to Calicut International Airport — Accessible by all means of transport with a calm and quiet environment for recovery and rest.';
+  const address = settings?.address_line || t.defaultAddress;
+  const locationDetails = settings?.location_details || t.defaultLocationDetails;
+  const workingHours = page?.content?.working_hours || t.defaultWorkingHours;
+  const safeMapsUrl = sanitizeHttpUrl(
+    settings?.google_maps_url,
+    'https://maps.google.com/?q=Kottakkal+Malappuram+Kerala'
+  );
 
-  const workingHours =
-    page?.content?.working_hours ||
-    'Monday – Saturday: 8:00 AM – 7:00 PM | Sunday: Inpatient & Emergency Care';
+  const pageSubtitle = page?.subtitle?.trim() || '';
+  const pageIntro = typeof page?.content?.intro === 'string' ? page.content.intro.trim() : '';
 
   return (
     <div className="bg-white py-16 sm:py-20">
@@ -74,20 +82,29 @@ export default async function ContactPage({
           <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-khair-deepForest">
             {page?.title || t.contactConsultationHeading}
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
-            {page?.subtitle || page?.content?.intro || t.scheduleIntakeDesc}
-          </p>
+
+          {pageSubtitle && (
+            <p className="font-serif italic text-lg sm:text-xl text-khair-goldDark">
+              {pageSubtitle}
+            </p>
+          )}
+
+          {(pageIntro || !pageSubtitle) && (
+            <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal whitespace-pre-line">
+              {pageIntro || t.scheduleIntakeDesc}
+            </p>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="p-6 rounded-3xl bg-khair-warmIvory/50 border border-khair-softBeige space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-khair-deepForest text-white flex items-center justify-center">
-              <Phone className="w-5 h-5 text-khair-goldLight" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige text-khair-botanical flex items-center justify-center">
+              <Phone className="w-5 h-5" strokeWidth={1.6} />
             </div>
-            <h3 className="font-serif text-base font-bold text-khair-deepForest">
+            <h3 className="font-serif text-lg font-bold text-khair-deepForest">
               {t.phoneEnquiries}
             </h3>
-            <div className="space-y-1 text-xs text-gray-700 font-medium">
+            <div className="space-y-1 text-xs sm:text-[13px] text-khair-charcoal/80 font-medium">
               <a
                 href={`tel:${phonePrimary.replace(/\s+/g, '')}`}
                 dir="ltr"
@@ -107,45 +124,47 @@ export default async function ContactPage({
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-khair-warmIvory/50 border border-khair-softBeige space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
-              <MessageCircle className="w-5 h-5" />
+          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige flex items-center justify-center">
+              <WhatsAppIcon className="w-5 h-5 text-[#25D366]" />
             </div>
-            <h3 className="font-serif text-base font-bold text-khair-deepForest">
+            <h3 className="font-serif text-lg font-bold text-khair-deepForest">
               {t.whatsappDesk}
             </h3>
-            <p className="text-xs text-gray-600">{t.whatsappDeskDesc}</p>
+            <p className="text-xs text-khair-charcoal/75 leading-relaxed">{t.whatsappDeskDesc}</p>
             <a
               href={`https://wa.me/${cleanWhatsApp}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-xs font-bold text-emerald-700 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-khair-deepForest hover:text-khair-botanical"
             >
-              {t.chatOnPrefix} <span dir="ltr">{whatsappNumber}</span> →
+              <span>{t.chatOnPrefix}</span>
+              <span dir="ltr">{whatsappNumber}</span>
+              <ArrowRight className="w-3.5 h-3.5 text-khair-goldDark rtl:rotate-180" aria-hidden="true" />
             </a>
           </div>
 
-          <div className="p-6 rounded-3xl bg-khair-warmIvory/50 border border-khair-softBeige space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-khair-botanical text-white flex items-center justify-center">
-              <Mail className="w-5 h-5 text-khair-goldLight" />
+          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige text-khair-botanical flex items-center justify-center">
+              <Mail className="w-5 h-5" strokeWidth={1.6} />
             </div>
-            <h3 className="font-serif text-base font-bold text-khair-deepForest">
+            <h3 className="font-serif text-lg font-bold text-khair-deepForest">
               {t.officialEmail}
             </h3>
-            <p className="text-xs text-gray-600">{t.officialEmailDesc}</p>
-            <a href={`mailto:${email}`} className="text-xs font-bold text-khair-deepForest hover:underline">
+            <p className="text-xs text-khair-charcoal/75 leading-relaxed">{t.officialEmailDesc}</p>
+            <a href={`mailto:${email}`} className="text-xs sm:text-[13px] font-semibold text-khair-deepForest hover:text-khair-botanical">
               {email}
             </a>
           </div>
 
-          <div className="p-6 rounded-3xl bg-khair-warmIvory/50 border border-khair-softBeige space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-khair-goldDark text-white flex items-center justify-center">
-              <Clock className="w-5 h-5" />
+          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige text-khair-botanical flex items-center justify-center">
+              <Clock className="w-5 h-5" strokeWidth={1.6} />
             </div>
-            <h3 className="font-serif text-base font-bold text-khair-deepForest">
+            <h3 className="font-serif text-lg font-bold text-khair-deepForest">
               {t.workingHoursTitle}
             </h3>
-            <p className="text-xs text-gray-600 leading-relaxed">{workingHours}</p>
+            <p className="text-xs text-khair-charcoal/75 leading-relaxed">{workingHours}</p>
           </div>
         </div>
 
@@ -157,7 +176,7 @@ export default async function ContactPage({
           <div className="lg:col-span-5 space-y-8">
             <ContactForm locale={appLocale} />
 
-            <div className="p-6 sm:p-8 rounded-3xl bg-khair-deepForest text-white space-y-4 shadow-xl">
+            <div className="p-6 sm:p-8 rounded-2xl bg-khair-deepForest text-white space-y-4 border border-khair-gold/25">
               <div className="flex items-center gap-3">
                 <MapPin className="w-5 h-5 text-khair-goldLight flex-shrink-0" />
                 <h3 className="font-serif text-lg font-bold">{t.hospitalLocation}</h3>
@@ -168,7 +187,7 @@ export default async function ContactPage({
                 <p>{locationDetails}</p>
               </div>
               <a
-                href={settings?.google_maps_url || 'https://maps.google.com/?q=Kottakkal+Malappuram+Kerala'}
+                href={safeMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-xs font-bold text-khair-goldLight hover:underline"

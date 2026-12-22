@@ -53,7 +53,7 @@ export async function getContactSubmissions(filters?: {
   const safeSearch = sanitizeSearchQuery(filters?.search);
   if (safeSearch) {
     query = query.or(
-      `full_name.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%,message.ilike.%${safeSearch}%`
+      `full_name.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%,phone.ilike.%${safeSearch}%,subject.ilike.%${safeSearch}%,message.ilike.%${safeSearch}%`
     );
   }
 
@@ -65,16 +65,18 @@ export async function getContactSubmissions(filters?: {
 
 export async function updateContactStatus(
   id: string,
-  status: SubmissionStatus,
+  status?: SubmissionStatus,
   internal_notes?: string
 ) {
   const client = getServiceRoleClient();
   if (!client) throw new Error('Database client unavailable');
 
   const updatePayload: Record<string, unknown> = {
-    status,
     updated_at: new Date().toISOString(),
   };
+  if (status !== undefined) {
+    updatePayload.status = status;
+  }
   if (internal_notes !== undefined) {
     updatePayload.internal_notes = internal_notes;
   }

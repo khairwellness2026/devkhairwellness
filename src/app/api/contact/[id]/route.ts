@@ -5,10 +5,14 @@ import { requireAdminApi, logAdminActivity } from '@/lib/auth/admin';
 import { SubmissionStatus } from '@/types';
 
 const uuidSchema = z.string().uuid('Invalid enquiry ID');
-const patchSchema = z.object({
-  status: z.enum(['New', 'Contacted', 'Archived']),
-  internal_notes: z.string().max(2000).optional(),
-});
+const patchSchema = z
+  .object({
+    status: z.enum(['New', 'Contacted', 'Archived']).optional(),
+    internal_notes: z.string().max(2000).optional(),
+  })
+  .refine((data) => data.status !== undefined || data.internal_notes !== undefined, {
+    message: 'Provide status or internal_notes to update',
+  });
 
 export async function PATCH(
   req: NextRequest,
@@ -17,20 +21,34 @@ export async function PATCH(
   const { session, errorResponse } = await requireAdminApi(['SUPER_ADMIN', 'ADMIN', 'EDITOR']);
   if (errorResponse) return errorResponse;
 
+  let rawBody: unknown;
+  try {
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 });
+  }
+
   try {
     const { id } = await params;
     const validId = uuidSchema.parse(id);
-    const { status, internal_notes } = patchSchema.parse(await req.json());
+    const { status, internal_notes } = patchSchema.parse(rawBody);
 
-    const updated = await updateContactStatus(validId, status as SubmissionStatus, internal_notes);
+    const updated = await updateContactStatus(
+      validId,
+      status as SubmissionStatus | undefined,
+      internal_notes
+    );
 
     await logAdminActivity({
       userId: session.id,
       userEmail: session.email,
-      action: 'UPDATE_ENQUIRY_STATUS',
+      action: status !== undefined ? 'UPDATE_ENQUIRY_STATUS' : 'UPDATE_ENQUIRY_NOTES',
       entityType: 'contact_submission',
       entityId: validId,
-      metadata: { status },
+      metadata: {
+        ...(status !== undefined ? { status } : {}),
+        ...(internal_notes !== undefined ? { updatedNotes: true } : {}),
+      },
     });
 
     return NextResponse.json({ success: true, submission: updated });

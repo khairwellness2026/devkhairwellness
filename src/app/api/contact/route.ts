@@ -3,11 +3,17 @@ import { z } from 'zod';
 import { createContactSubmission, getContactSubmissions } from '@/services/enquiryService';
 import { requireAdminApi } from '@/lib/auth/admin';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
+import { PHONE_REGEX, normalizeLocalizedDigits } from '@/components/forms/formUtils';
 
 const contactSchema = z.object({
   full_name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
-  email: z.string().trim().email('Please enter a valid email address'),
-  phone: z.string().trim().max(25).optional(),
+  email: z.string().trim().max(254).email('Please enter a valid email address'),
+  phone: z
+    .string()
+    .trim()
+    .refine((val) => !val || PHONE_REGEX.test(val), 'Please provide a valid phone number')
+    .optional()
+    .or(z.literal('')),
   subject: z.string().trim().max(150).optional(),
   message: z.string().trim().min(5, 'Message must be at least 5 characters').max(2000),
   website: z.string().max(200).optional(), // Honeypot field
@@ -25,7 +31,18 @@ export async function POST(req: NextRequest) {
     }
 
     const json = await req.json();
-    const validated = contactSchema.parse(json);
+    const normalizedPayload =
+      json && typeof json === 'object'
+        ? {
+            ...json,
+            phone:
+              typeof json.phone === 'string'
+                ? normalizeLocalizedDigits(json.phone)
+                : json.phone,
+          }
+        : json;
+
+    const validated = contactSchema.parse(normalizedPayload);
 
     // Silent honeypot drop for bots
     if (validated.website && validated.website.trim().length > 0) {
@@ -39,8 +56,8 @@ export async function POST(req: NextRequest) {
     const record = await createContactSubmission({
       full_name: validated.full_name,
       email: validated.email,
-      phone: validated.phone,
-      subject: validated.subject,
+      phone: validated.phone || undefined,
+      subject: validated.subject || undefined,
       message: validated.message,
     });
 
@@ -55,6 +72,9 @@ export async function POST(req: NextRequest) {
         { error: 'Validation failed', details: err.issues },
         { status: 400 }
       );
+    }
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
     }
     console.error('Contact submission error:', err);
     return NextResponse.json({ error: 'Submission failed. Please try again.' }, { status: 500 });
