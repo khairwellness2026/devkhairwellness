@@ -52,11 +52,44 @@ const OG_LOCALE_MAP: Record<AppLocale, string> = {
   ar: 'ar_AR',
 };
 
+const PRODUCTION_SITE_URL = 'https://www.khairhealthcare.in';
+
+function isLocalhostUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === '0.0.0.0' ||
+      parsed.hostname.endsWith('.local')
+    );
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Single source of truth for the canonical public site URL (no trailing slash).
+ * Never lets localhost/127.0.0.1 URLs leak into production sitemaps, robots.txt,
+ * canonical links, or JSON-LD — even if a local .env value is present in hosting env vars.
+ * Also normalizes apex khairhealthcare.in to canonical https://www.khairhealthcare.in
+ * to match the live 308 redirect and Google Search Console property.
  */
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://khairhealthcare.in').replace(/\/+$/, '');
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+
+  if (configured && !isLocalhostUrl(configured)) {
+    if (
+      configured === 'https://khairhealthcare.in' ||
+      configured === 'http://khairhealthcare.in' ||
+      configured === 'http://www.khairhealthcare.in'
+    ) {
+      return PRODUCTION_SITE_URL;
+    }
+    return configured;
+  }
+
+  return PRODUCTION_SITE_URL;
 }
 
 /**
@@ -93,7 +126,12 @@ export function buildPageMetadata(params: {
   const siteUrl = getSiteUrl();
   const suffix = routePath === '/' ? '' : routePath.startsWith('/') ? routePath : `/${routePath}`;
   const canonicalPath = `/${locale}${suffix}`;
-  const canonicalUrl = seo?.canonical_url || `${siteUrl}${canonicalPath}`;
+  const rawCanonical = (seo?.canonical_url || '').trim();
+  const normalizedCustomCanonical =
+    rawCanonical && !isLocalhostUrl(rawCanonical)
+      ? rawCanonical.replace(/^https?:\/\/khairhealthcare\.in(?=\/|$)/i, PRODUCTION_SITE_URL)
+      : '';
+  const canonicalUrl = normalizedCustomCanonical || `${siteUrl}${canonicalPath}`;
 
   const languages: Record<string, string> = {};
   for (const loc of LOCALES) {

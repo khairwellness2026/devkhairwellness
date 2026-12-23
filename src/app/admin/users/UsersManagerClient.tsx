@@ -140,7 +140,7 @@ export default function UsersManagerClient({
       const origin =
         typeof window !== 'undefined' && window.location.origin
           ? window.location.origin
-          : 'https://khairhealthcare.in';
+          : 'https://www.khairhealthcare.in';
       setCreatedCreds({
         full_name: submittedName,
         email: submittedEmail,

@@ -205,4 +205,14 @@ test('Google site verification, manifest, JSON-LD schema library, and location S
     fs.existsSync(path.join(rootDir, 'src/app/[locale]/locations/[slug]/page.tsx')),
     '[locale]/locations/[slug]/page.tsx must exist'
   );
+
+  const seoMeta = fs.readFileSync(path.join(rootDir, 'src/lib/seo/metadata.ts'), 'utf8');
+  assert.ok(
+    seoMeta.includes("const PRODUCTION_SITE_URL = 'https://www.khairhealthcare.in'"),
+    'metadata.ts must default to canonical https://www.khairhealthcare.in'
+  );
+  assert.ok(
+    seoMeta.includes('isLocalhostUrl'),
+    'metadata.ts must guard against localhost URLs leaking into production sitemaps'
+  );
 });
