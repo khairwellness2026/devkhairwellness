@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metadata';
+import { buildBreadcrumbSchema, buildDepartmentSchema } from '@/lib/seo/schema';
 import { getDepartmentBySlug, getDepartments, getSiteSettings } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
 import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
@@ -33,9 +34,19 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale: appLocale,
     routePath: `/departments/${slug}`,
-    fallbackTitle: dept.meta_title || `${dept.name} | KHAIR International`,
-    fallbackDescription: dept.meta_description || dept.short_description,
+    fallbackTitle:
+      dept.meta_title || `${dept.name} in Kondotty, Calicut & Kerala | KHAIR International`,
+    fallbackDescription:
+      dept.meta_description ||
+      `${dept.short_description} Available at KHAIR International in Kondotty near Calicut International Airport, Malappuram, Kerala.`,
     fallbackImage: dept.hero_banner_url || dept.hero_mobile_banner_url || dept.featured_image,
+    keywords: [
+      `${dept.name} Kondotty`,
+      `${dept.name} Calicut`,
+      `${dept.name} Kozhikode`,
+      `${dept.name} Kottakkal Kerala`,
+      `${dept.name} Malappuram`,
+    ],
   });
 }
 
@@ -74,8 +85,24 @@ export default async function DepartmentDetailPage({
   const waDeptMessage = t.waDeptPrefillTemplate.replace('{department}', dept.name);
   const deptImageAlt = t.deptImageAltTemplate.replace('{department}', dept.name);
 
+  const siteUrl = getSiteUrl();
+  const breadcrumbLd = buildBreadcrumbSchema([
+    { name: t.home, url: `${siteUrl}/${appLocale}` },
+    { name: t.departments, url: `${siteUrl}/${appLocale}/departments` },
+    { name: dept.name, url: `${siteUrl}/${appLocale}/departments/${dept.slug}` },
+  ]);
+  const departmentLd = buildDepartmentSchema({ locale: appLocale, dept, settings });
+
   return (
     <div className="bg-white min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(departmentLd) }}
+      />
       {/* 1. Clinical Hero Banner */}
       <section className="relative w-full overflow-hidden text-white py-16 sm:py-24 bg-khair-deepForest border-b border-khair-gold/25">
         {desktopHeroBanner ? (

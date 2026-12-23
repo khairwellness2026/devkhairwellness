@@ -11,7 +11,7 @@ export default async function AdminHomepageCmsPage() {
   const sectionsByLocale = await getAdminHomepageSectionsByLocale();
 
   return (
-    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+    <div className="flex flex-col lg:flex-row w-full min-h-screen bg-gray-50">
       <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -20,7 +20,7 @@ export default async function AdminHomepageCmsPage() {
           subtitle="Manage hero banners, structured blocks, multilingual copy, visibility, and section order across EN / HI / AR"
         />
 
-        <div className="p-6 sm:p-8 max-w-5xl">
+        <div className="p-4 sm:p-6 lg:p-8 w-full max-w-5xl">
           <HomepageCmsClient initialByLocale={sectionsByLocale} />
         </div>
       </div>

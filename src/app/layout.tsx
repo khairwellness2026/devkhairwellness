@@ -53,15 +53,58 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteName = settings?.site_name?.trim() || 'KHAIR International';
   const faviconUrl = safeAssetUrl(settings?.favicon_url, '/favicon.ico');
   const appleIconUrl = safeAssetUrl(settings?.emblem_url, '/images/branding/khair-emblem.png');
+  const googleVerification = (
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+    '5-gx6QkMzq4Z6TFs_4g2G6BjKOBsOy6vzeX2sPwOhUU'
+  ).trim();
+  const defaultOgImage =
+    'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png';
+
+  const defaultTitle = `${siteName} — Ayurveda, Physiotherapy & Rehabilitation Hospital in Kondotty, Calicut & Kerala`;
+  const defaultDescription =
+    'Premier Ayurveda, Physiotherapy, Neuro-Rehabilitation, Speech Therapy, Naturopathy & Ano-Rectal Hospital in Kondotty near Calicut International Airport (CCJ), serving Calicut (Kozhikode), Kottakkal, Malappuram, Kerala & international patients.';
 
   return {
     metadataBase: new URL(siteUrl),
+    applicationName: siteName,
+    category: 'healthcare',
+    authors: [{ name: siteName, url: siteUrl }],
+    creator: siteName,
+    publisher: siteName,
     title: {
-      default: `${siteName} — Ayurveda, Physiotherapy & Holistic Wellbeing`,
+      default: defaultTitle,
       template: '%s',
     },
-    description:
-      'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala. Time-honoured Kottakkal heritage meets evidence-based modern rehabilitation.',
+    description: defaultDescription,
+    keywords: [
+      'KHAIR International',
+      'Ayurveda hospital Kondotty',
+      'Ayurveda hospital near Calicut Airport',
+      'Physiotherapy centre Kondotty',
+      'Ayurveda hospital Calicut',
+      'Rehabilitation hospital Kozhikode',
+      'Kottakkal Ayurveda Kerala',
+      'Neuro rehabilitation Malappuram',
+      'Panchakarma treatment Kerala',
+      'Speech therapy Kondotty Calicut',
+      'Naturopathy and Yoga Kerala',
+      'Ano rectal clinic Malappuram Kerala',
+      'Medical tourism Ayurveda Kerala',
+    ],
+    verification: {
+      google: googleVerification,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
     icons: {
       icon: faviconUrl,
       apple: appleIconUrl,
@@ -69,24 +112,22 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName,
-      title: `${siteName} — Ayurveda, Physiotherapy & Holistic Wellbeing`,
-      description:
-        'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala.',
+      title: defaultTitle,
+      description: defaultDescription,
       images: [
         {
-          url: '/images/hero/hero-ayurveda-still-life.jpg',
+          url: defaultOgImage,
           width: 1200,
           height: 630,
-          alt: siteName,
+          alt: `${siteName} — Kondotty, Calicut & Kerala`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${siteName} — Ayurveda, Physiotherapy & Holistic Wellbeing`,
-      description:
-        'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala.',
-      images: ['/images/hero/hero-ayurveda-still-life.jpg'],
+      title: defaultTitle,
+      description: defaultDescription,
+      images: [defaultOgImage],
     },
   };
 }

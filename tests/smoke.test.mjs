@@ -186,3 +186,23 @@ test('department detail page omits Treatment Protocols section and next.config.t
     'next.config.ts must configure permanent 308 redirect from lifestyle-clinic to speech-therapy'
   );
 });
+
+test('Google site verification, manifest, JSON-LD schema library, and location SEO pages are configured', () => {
+  const rootLayout = fs.readFileSync(path.join(rootDir, 'src/app/layout.tsx'), 'utf8');
+  assert.ok(
+    rootLayout.includes('5-gx6QkMzq4Z6TFs_4g2G6BjKOBsOy6vzeX2sPwOhUU'),
+    'layout.tsx must configure Google Search Console site verification token'
+  );
+  assert.ok(rootLayout.includes('verification:'), 'layout.tsx must export verification metadata');
+  assert.ok(fs.existsSync(path.join(rootDir, 'src/app/manifest.ts')), 'manifest.ts must exist');
+  assert.ok(fs.existsSync(path.join(rootDir, 'src/lib/seo/schema.ts')), 'schema.ts must exist');
+  assert.ok(fs.existsSync(path.join(rootDir, 'src/lib/seo/locations.ts')), 'locations.ts must exist');
+  assert.ok(
+    fs.existsSync(path.join(rootDir, 'src/app/[locale]/locations/page.tsx')),
+    '[locale]/locations/page.tsx must exist'
+  );
+  assert.ok(
+    fs.existsSync(path.join(rootDir, 'src/app/[locale]/locations/[slug]/page.tsx')),
+    '[locale]/locations/[slug]/page.tsx must exist'
+  );
+});

@@ -263,7 +263,7 @@ export default function AppointmentsTableClient({
 
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-gray-200 shadow-sm">
         <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
+          <div className="relative flex-1 min-w-0 w-full sm:w-auto sm:min-w-[200px] sm:max-w-xs">
             <input
               type="text"
               placeholder="Search patient, email, phone, ref..."

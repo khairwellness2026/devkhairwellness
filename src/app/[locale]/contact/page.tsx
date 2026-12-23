@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metadata';
+import { buildBreadcrumbSchema, buildContactPageSchema } from '@/lib/seo/schema';
 import { sanitizeHttpUrl } from '@/lib/security/rateLimit';
 import { getSiteSettings, getDepartments, getPageContent, getSeoMetadata } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
@@ -28,10 +29,18 @@ export async function generateMetadata({
     locale: appLocale,
     routePath: '/contact',
     seo,
-    fallbackTitle: page?.meta_title || 'Contact & Location | KHAIR International, Kerala',
+    fallbackTitle:
+      page?.meta_title ||
+      'Contact & Book Appointment | KHAIR International Kondotty, Near Calicut Airport, Kerala',
     fallbackDescription:
       page?.meta_description ||
-      'Get in touch with KHAIR International in Kottakkal, Kerala. Call +91 89215 46584 or book appointments online.',
+      'Contact KHAIR International in Kondotty near Calicut International Airport (CCJ), Malappuram, Kerala. Call or WhatsApp +91 89215 46584 to book Ayurveda, Physiotherapy & Rehabilitation consultations.',
+    keywords: [
+      'KHAIR International contact number',
+      'Book Ayurveda appointment Kondotty',
+      'Ayurveda hospital near Calicut Airport phone number',
+      'Physiotherapy consultation Calicut Malappuram',
+    ],
   });
 }
 
@@ -67,8 +76,30 @@ export default async function ContactPage({
   const pageSubtitle = page?.subtitle?.trim() || '';
   const pageIntro = typeof page?.content?.intro === 'string' ? page.content.intro.trim() : '';
 
+  const siteUrl = getSiteUrl();
+  const breadcrumbLd = buildBreadcrumbSchema([
+    { name: t.home, url: `${siteUrl}/${appLocale}` },
+    { name: t.contact, url: `${siteUrl}/${appLocale}/contact` },
+  ]);
+  const contactLd = buildContactPageSchema({
+    locale: appLocale,
+    title: page?.title || t.contactConsultationHeading,
+    description:
+      page?.meta_description ||
+      'Contact KHAIR International in Kondotty near Calicut International Airport, Kerala at +91 89215 46584.',
+    settings,
+  });
+
   return (
     <div className="bg-white py-16 sm:py-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactLd) }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2">

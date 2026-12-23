@@ -34,7 +34,7 @@ export default async function AdminPagesCmsPage() {
   }
 
   return (
-    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+    <div className="flex flex-col lg:flex-row w-full min-h-screen bg-gray-50">
       <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -43,7 +43,7 @@ export default async function AdminPagesCmsPage() {
           subtitle="Edit About Us, Contact, Privacy Policy, and Terms of Service across English, Hindi, and Arabic"
         />
 
-        <div className="p-6 sm:p-8 max-w-5xl">
+        <div className="p-4 sm:p-6 lg:p-8 w-full max-w-5xl">
           <PagesCmsClient
             initialPages={pagesByLocale}
             initialPublished={initialPublished}

@@ -1,7 +1,12 @@
 import { notFound } from 'next/navigation';
 import { LOCALES, isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metadata';
-import { sanitizeHttpUrl } from '@/lib/security/rateLimit';
+import { getHomepageFaqs } from '@/lib/seo/locations';
+import {
+  buildClinicSchema,
+  buildFaqSchema,
+  buildWebSiteSchema,
+} from '@/lib/seo/schema';
 import {
   getHomepageSections,
   getDepartments,
@@ -49,18 +54,18 @@ export async function generateMetadata({
     locale: appLocale,
     routePath: '/',
     seo,
-    fallbackTitle: 'KHAIR International — Ayurveda, Physiotherapy & Holistic Wellbeing',
+    fallbackTitle:
+      'KHAIR International — Best Ayurveda, Physiotherapy & Rehabilitation Hospital in Kondotty, Calicut & Kerala',
     fallbackDescription:
-      'A modern centre for Ayurveda, Physiotherapy and Holistic Rehabilitation in Kottakkal, Kerala.',
+      'Authentic Kottakkal Ayurveda, Panchakarma, Physiotherapy, Neuro-Rehabilitation, Speech Therapy, Naturopathy & Ano-Rectal Care in Kondotty near Calicut International Airport (CCJ), serving Calicut (Kozhikode), Kottakkal, Malappuram & Kerala. Call +91 89215 46584.',
+    keywords: [
+      'Best Ayurveda hospital Kondotty',
+      'Ayurveda hospital near Calicut International Airport',
+      'Best Ayurveda hospital Calicut Kozhikode',
+      'Physiotherapy and neuro rehabilitation Kerala',
+      'Kottakkal Ayurveda Malappuram',
+    ],
   });
-}
-
-function toAbsoluteUrl(url: string | undefined | null, siteUrl: string, fallbackPath: string): string {
-  const trimmed = (url || '').trim();
-  if (!trimmed) return `${siteUrl}${fallbackPath}`;
-  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) return trimmed;
-  if (trimmed.startsWith('/')) return `${siteUrl}${trimmed}`;
-  return `${siteUrl}${fallbackPath}`;
 }
 
 export default async function HomePage({
@@ -86,39 +91,15 @@ export default async function HomePage({
   ]);
 
   const siteUrl = getSiteUrl();
-  const sameAs = socialLinks
-    .filter((s) => s.is_active !== false)
-    .map((s) => sanitizeHttpUrl(s.url, ''))
-    .filter(Boolean);
-
-  const jsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'MedicalOrganization',
-    name: settings?.site_name || 'KHAIR International',
-    description:
-      settings?.sub_tagline || 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
-    url: `${siteUrl}/${appLocale}`,
-    logo: toAbsoluteUrl(
-      settings?.logo_url || settings?.emblem_url,
-      siteUrl,
-      '/images/branding/khair-emblem.png'
-    ),
-    image: toAbsoluteUrl(
-      sections['hero']?.image_url,
-      siteUrl,
-      '/images/hero/hero-ayurveda-still-life.jpg'
-    ),
-    telephone: settings?.phone_primary || '+91 89215 46584',
-    email: settings?.email || 'info@khair.in',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: settings?.address_line || 'Kondotty / Kottakkal, Malappuram',
-      addressLocality: 'Kottakkal',
-      addressRegion: 'Kerala',
-      addressCountry: 'IN',
-    },
-    ...(sameAs.length > 0 ? { sameAs } : {}),
-  };
+  const clinicJsonLd = buildClinicSchema({
+    locale: appLocale,
+    settings,
+    socialLinks,
+    imageUrl: sections['hero']?.image_url,
+    pageUrl: `${siteUrl}/${appLocale}`,
+  });
+  const websiteJsonLd = buildWebSiteSchema({ locale: appLocale, settings });
+  const faqJsonLd = buildFaqSchema(getHomepageFaqs(appLocale));
 
   const hasDbSections = Object.keys(sections).length > 0;
   const orderedKeys: string[] = hasDbSections
@@ -132,7 +113,15 @@ export default async function HomePage({
     <div className="flex flex-col">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(clinicJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
 
       {orderedKeys.map((key) => {

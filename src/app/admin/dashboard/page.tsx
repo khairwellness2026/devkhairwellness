@@ -68,7 +68,7 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div className="flex flex-col md:flex-row w-full min-h-screen bg-gray-50">
+    <div className="flex flex-col lg:flex-row w-full min-h-screen bg-gray-50">
       <AdminSidebar userRole={session.role} userEmail={session.email} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -77,37 +77,37 @@ export default async function AdminDashboardPage() {
           subtitle="Real-time clinical management and content metrics"
         />
 
-        <div className="p-6 sm:p-8 space-y-8 max-w-7xl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 w-full max-w-7xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
                 <Link
                   key={stat.title}
                   href={stat.href}
-                  className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm hover:border-khair-gold/60 hover:shadow-md transition-all flex items-center justify-between"
+                  className="bg-white p-5 sm:p-6 rounded-2xl border border-gray-200/80 shadow-sm hover:border-khair-gold/60 hover:shadow-md transition-all flex items-center justify-between gap-4"
                 >
-                  <div className="space-y-1">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider truncate">
                       {stat.title}
                     </p>
                     <p className="text-3xl font-serif font-bold text-khair-deepForest">
                       {stat.value}
                     </p>
-                    <p className="text-[11px] text-gray-400 font-medium">{stat.subtitle}</p>
+                    <p className="text-[11px] text-gray-400 font-medium truncate">{stat.subtitle}</p>
                   </div>
                   <div
-                    className={`w-12 h-12 rounded-2xl ${stat.color} text-white flex items-center justify-center shadow-md flex-shrink-0`}
+                    className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${stat.color} text-white flex items-center justify-center shadow-sm flex-shrink-0`}
                   >
-                    <Icon className="w-6 h-6" />
+                    <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                 </Link>
               );
             })}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm space-y-4">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div className="xl:col-span-7 bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-sm space-y-4 min-w-0">
               <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                 <div>
                   <h3 className="font-serif text-lg font-bold text-khair-deepForest">
@@ -125,29 +125,33 @@ export default async function AdminDashboardPage() {
               </div>
 
               {appointments.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto -mx-2 px-2">
+                  <table className="w-full min-w-[520px] text-left text-xs">
                     <thead>
                       <tr className="text-gray-400 border-b border-gray-100">
-                        <th className="py-2.5 font-medium">Ref #</th>
-                        <th className="py-2.5 font-medium">Patient</th>
-                        <th className="py-2.5 font-medium">Department</th>
-                        <th className="py-2.5 font-medium">Date</th>
-                        <th className="py-2.5 font-medium">Status</th>
+                        <th className="py-2.5 pr-3 font-medium whitespace-nowrap">Ref #</th>
+                        <th className="py-2.5 pr-3 font-medium whitespace-nowrap">Patient</th>
+                        <th className="py-2.5 pr-3 font-medium whitespace-nowrap">Department</th>
+                        <th className="py-2.5 pr-3 font-medium whitespace-nowrap">Date</th>
+                        <th className="py-2.5 font-medium whitespace-nowrap">Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {appointments.slice(0, 5).map((app) => (
                         <tr key={app.id} className="hover:bg-gray-50/60 transition-colors">
-                          <td className="py-3 font-mono font-bold text-khair-deepForest">
+                          <td className="py-3 pr-3 font-mono font-bold text-khair-deepForest whitespace-nowrap">
                             {app.reference_no}
                           </td>
-                          <td className="py-3 font-semibold text-gray-800">{app.patient_name}</td>
-                          <td className="py-3 text-gray-600">
+                          <td className="py-3 pr-3 font-semibold text-gray-800 whitespace-nowrap">
+                            {app.patient_name}
+                          </td>
+                          <td className="py-3 pr-3 text-gray-600 whitespace-nowrap">
                             {app.department_name || 'General Consultation'}
                           </td>
-                          <td className="py-3 text-gray-500">{app.preferred_date}</td>
-                          <td className="py-3">
+                          <td className="py-3 pr-3 text-gray-500 whitespace-nowrap">
+                            {app.preferred_date}
+                          </td>
+                          <td className="py-3 whitespace-nowrap">
                             <span
                               className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
                                 app.status === 'New'
@@ -172,7 +176,7 @@ export default async function AdminDashboardPage() {
               )}
             </div>
 
-            <div className="lg:col-span-5 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm space-y-6">
+            <div className="xl:col-span-5 bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-sm space-y-5 min-w-0">
               <div>
                 <h3 className="font-serif text-lg font-bold text-khair-deepForest">
                   Website Health &amp; CMS Status
@@ -180,24 +184,24 @@ export default async function AdminDashboardPage() {
                 <p className="text-xs text-gray-400">Active content items in database</p>
               </div>
 
-              <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
+              <div className="space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-gray-50">
                   <span className="font-semibold text-gray-700">Supported Languages</span>
                   <span className="font-bold text-khair-deepForest">
                     English (en), हिन्दी (hi), العربية (ar)
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-gray-50">
                   <span className="font-semibold text-gray-700">Media Storage Engine</span>
                   <span className="font-bold text-khair-deepForest">Cloudinary (Server-signed)</span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-gray-50">
                   <span className="font-semibold text-gray-700">Database &amp; Auth</span>
                   <span className="font-bold text-khair-deepForest">
                     Supabase PostgreSQL (RLS + RBAC)
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-gray-50">
                   <span className="font-semibold text-gray-700">Gallery Assets</span>
                   <span className="font-bold text-khair-deepForest">
                     {galleryImages.length} total (

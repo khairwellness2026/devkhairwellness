@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
 import { localizeHref, sanitizeHttpUrl } from '@/lib/security/rateLimit';
+import { LOCATION_PAGES, LOCATION_SLUGS, getLocationsHubCopy } from '@/lib/seo/locations';
 import { Department, NavigationItem, SiteSettings, SocialLink } from '@/types';
 import { Phone, Mail, MapPin, ChevronDown, Globe } from 'lucide-react';
 import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
@@ -91,6 +92,7 @@ export default function Footer({
   navigation = [],
 }: FooterProps) {
   const t = getUITranslations(locale);
+  const locationsHub = getLocationsHubCopy(locale);
   const [openSection, setOpenSection] = useState<string | null>(null);
 
   const toggleSection = (key: string) => {
@@ -370,6 +372,27 @@ export default function Footer({
                 <span className="leading-relaxed">{address}</span>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Regional Service Areas Bar for Local SEO */}
+        <div className="py-4 border-b border-white/10 flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2 text-[11px] text-khair-warmIvory/75">
+          <Link
+            href={`/${locale}/locations`}
+            className="font-semibold uppercase tracking-wider text-khair-goldLight hover:text-white transition-colors"
+          >
+            {locationsHub.locationsNavLabel}:
+          </Link>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1.5">
+            {LOCATION_SLUGS.map((slug) => (
+              <Link
+                key={slug}
+                href={`/${locale}/locations/${slug}`}
+                className="hover:text-khair-goldLight transition-colors"
+              >
+                {LOCATION_PAGES[slug].locales[locale].shortName}
+              </Link>
+            ))}
           </div>
         </div>
 

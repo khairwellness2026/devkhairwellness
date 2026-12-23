@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
-import { buildPageMetadata, serializeJsonLd } from '@/lib/seo/metadata';
-import { getDoctorBySlug, getDepartments } from '@/services/contentService';
+import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metadata';
+import { buildBreadcrumbSchema, buildPhysicianSchema } from '@/lib/seo/schema';
+import { getDoctorBySlug, getDepartments, getSiteSettings } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
 import { ArrowLeft, User, GraduationCap, Calendar, CheckCircle2 } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -24,10 +25,16 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale: appLocale,
     routePath: `/doctors/${slug}`,
-    fallbackTitle: `${doc.name} — ${doc.specialization} | KHAIR International`,
+    fallbackTitle: `${doc.name} — ${doc.specialization} | KHAIR International Kondotty, Kerala`,
     fallbackDescription: doc.biography,
     fallbackImage:
       doc.photo_url && !doc.photo_url.endsWith('/khair-emblem.png') ? doc.photo_url : undefined,
+    keywords: [
+      doc.name,
+      doc.specialization,
+      'KHAIR International Kondotty',
+      'Ayurveda & Rehabilitation Specialist Kerala',
+    ],
   });
 }
 
@@ -41,27 +48,28 @@ export default async function DoctorProfilePage({
   const appLocale = locale as AppLocale;
   const t = getUITranslations(appLocale);
 
-  const [doc, allDepts] = await Promise.all([
+  const [doc, allDepts, settings] = await Promise.all([
     getDoctorBySlug(slug, appLocale),
     getDepartments(appLocale),
+    getSiteSettings(),
   ]);
 
   if (!doc) notFound();
 
-  const physicianJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Physician',
-    name: doc.name,
-    medicalSpecialty: doc.specialization,
-    description: doc.biography,
-    worksFor: {
-      '@type': 'MedicalOrganization',
-      name: 'KHAIR International',
-    },
-  };
+  const siteUrl = getSiteUrl();
+  const breadcrumbLd = buildBreadcrumbSchema([
+    { name: t.home, url: `${siteUrl}/${appLocale}` },
+    { name: t.doctors, url: `${siteUrl}/${appLocale}/doctors` },
+    { name: doc.name, url: `${siteUrl}/${appLocale}/doctors/${doc.slug}` },
+  ]);
+  const physicianJsonLd = buildPhysicianSchema({ locale: appLocale, doc, settings });
 
   return (
     <div className="bg-white py-12 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(physicianJsonLd) }}

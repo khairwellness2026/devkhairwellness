@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metadata';
+import { buildAboutPageSchema, buildBreadcrumbSchema } from '@/lib/seo/schema';
 import { getPageContent, getSiteSettings, getSeoMetadata } from '@/services/contentService';
 import { Sparkles, Building2, CheckCircle2, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -26,11 +27,17 @@ export async function generateMetadata({
     routePath: '/about',
     seo,
     fallbackTitle:
-      page?.meta_title || 'About Us | KHAIR International — Ayurvedic Rehabilitation Hospital',
+      page?.meta_title ||
+      'About KHAIR International | Ayurveda & Rehabilitation Hospital in Kondotty, Calicut & Kerala',
     fallbackDescription:
       page?.meta_description ||
-      'Learn about KHAIR International, Kottakkal heritage Ayurveda, and integrated medical rehabilitation.',
-    fallbackImage: page?.featured_image || '/images/gallery/building-exterior.jpg',
+      'Discover KHAIR International — uniting Kottakkal heritage Ayurveda with modern physiotherapy and neurological rehabilitation in Kondotty near Calicut International Airport, Kerala.',
+    fallbackImage: page?.featured_image || undefined,
+    keywords: [
+      'About KHAIR International',
+      'Ayurvedic rehabilitation hospital Kondotty',
+      'Kottakkal heritage Ayurveda Calicut Kerala',
+    ],
   });
 }
 
@@ -68,9 +75,31 @@ export default async function AboutPage({
     ? content.facilities.filter((f: unknown): f is string => typeof f === 'string' && f.trim().length > 0)
     : [];
   const siteName = settings?.site_name || t.brandNameFallback;
+  const siteUrl = getSiteUrl();
+  const breadcrumbLd = buildBreadcrumbSchema([
+    { name: t.home, url: `${siteUrl}/${appLocale}` },
+    { name: t.aboutUs, url: `${siteUrl}/${appLocale}/about` },
+  ]);
+  const aboutLd = buildAboutPageSchema({
+    locale: appLocale,
+    title: page.title || t.aboutUs,
+    description:
+      page.meta_description ||
+      content.story ||
+      'KHAIR International Ayurveda & Rehabilitation Hospital in Kondotty, Kerala.',
+    image: page.featured_image,
+  });
 
   return (
     <div className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(aboutLd) }}
+      />
       <section className="relative py-20 bg-gradient-to-b from-khair-warmIvory/60 via-white to-white border-b border-khair-softBeige/60">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <div className="inline-flex items-center gap-2">

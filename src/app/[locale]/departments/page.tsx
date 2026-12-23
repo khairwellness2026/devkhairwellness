@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metadata';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo/schema';
 import { getDepartments, getSeoMetadata } from '@/services/contentService';
 import DepartmentIcon from '@/components/icons/DepartmentIcon';
 import { ArrowRight } from 'lucide-react';
@@ -23,10 +24,18 @@ export async function generateMetadata({
     locale: appLocale,
     routePath: '/departments',
     seo,
-    fallbackTitle: 'Specialized Healthcare Departments | KHAIR International',
+    fallbackTitle:
+      'Clinical Departments — Ayurveda, Physiotherapy, Speech Therapy & Naturopathy | KHAIR Kondotty, Calicut, Kerala',
     fallbackDescription:
-      'Explore our clinical departments: Ayurveda, Physiotherapy, Naturopathy, Speech Therapy, and Ano-Rectal Care.',
-    fallbackImage: '/images/departments/ayurveda-herbs.jpg',
+      'Explore KHAIR International clinical departments in Kondotty near Calicut Airport, Kerala: Ayurveda & Panchakarma, Physiotherapy & Neuro-Rehab, Naturopathy & Yoga, Speech Therapy, Ano-Rectal Clinic & Occupational Therapy.',
+    keywords: [
+      'Ayurveda treatments Kondotty Calicut',
+      'Physiotherapy department Kondotty Kerala',
+      'Speech therapy Kondotty Calicut',
+      'Naturopathy and yoga Kerala',
+      'Ano rectal clinic Malappuram Kerala',
+      'Occupational therapy Kerala',
+    ],
   });
 }
 
@@ -41,9 +50,33 @@ export default async function DepartmentsPage({
   const t = getUITranslations(appLocale);
 
   const departments = await getDepartments(appLocale);
+  const siteUrl = getSiteUrl();
+  const breadcrumbLd = buildBreadcrumbSchema([
+    { name: t.home, url: `${siteUrl}/${appLocale}` },
+    { name: t.departments, url: `${siteUrl}/${appLocale}/departments` },
+  ]);
+  const listLd = buildItemListSchema({
+    name: t.ourClinicalDepartments,
+    description: t.departmentsIntro,
+    url: `${siteUrl}/${appLocale}/departments`,
+    items: departments.map((d) => ({
+      name: d.name,
+      url: `${siteUrl}/${appLocale}/departments/${d.slug}`,
+      description: d.short_description,
+      image: d.featured_image,
+    })),
+  });
 
   return (
     <div className="bg-white py-16 sm:py-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(listLd) }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
           <div className="inline-flex items-center gap-2">

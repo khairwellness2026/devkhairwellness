@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale, AppLocale } from '@/lib/i18n/config';
 import { getUITranslations } from '@/lib/i18n/translations';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metadata';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/seo/schema';
 import { getDoctors, getSeoMetadata } from '@/services/contentService';
 import { User, ArrowRight, GraduationCap, Calendar } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -22,9 +23,16 @@ export async function generateMetadata({
     locale: appLocale,
     routePath: '/doctors',
     seo,
-    fallbackTitle: 'Medical Experts & Specialists | KHAIR International',
+    fallbackTitle:
+      'Ayurveda Doctors & Rehabilitation Specialists in Kondotty, Calicut & Kerala | KHAIR International',
     fallbackDescription:
-      'Meet our qualified clinical team of Ayurveda physicians and rehabilitation consultants.',
+      'Meet our senior Ayurveda physicians, physiotherapists, and neurological rehabilitation specialists at KHAIR International in Kondotty near Calicut International Airport, Kerala.',
+    keywords: [
+      'Ayurveda doctors Kondotty',
+      'Physiotherapy specialists Calicut',
+      'Ayurvedic physicians Kottakkal Kerala',
+      'Neuro rehabilitation doctors Malappuram',
+    ],
   });
 }
 
@@ -39,9 +47,33 @@ export default async function DoctorsPage({
   const t = getUITranslations(appLocale);
 
   const doctors = await getDoctors(appLocale);
+  const siteUrl = getSiteUrl();
+  const breadcrumbLd = buildBreadcrumbSchema([
+    { name: t.home, url: `${siteUrl}/${appLocale}` },
+    { name: t.doctors, url: `${siteUrl}/${appLocale}/doctors` },
+  ]);
+  const listLd = buildItemListSchema({
+    name: t.meetMedicalExperts,
+    description: t.doctorsIntro,
+    url: `${siteUrl}/${appLocale}/doctors`,
+    items: doctors.map((d) => ({
+      name: `${d.name} — ${d.specialization}`,
+      url: `${siteUrl}/${appLocale}/doctors/${d.slug}`,
+      description: d.biography,
+      image: d.photo_url && !d.photo_url.endsWith('/khair-emblem.png') ? d.photo_url : undefined,
+    })),
+  });
 
   return (
     <div className="bg-white py-16 sm:py-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(listLd) }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2">
