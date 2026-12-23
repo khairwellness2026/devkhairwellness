@@ -48,9 +48,9 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
     site_name TEXT NOT NULL DEFAULT 'KHAIR International',
     tagline TEXT DEFAULT 'Your Journey Back to Wellbeing',
     sub_tagline TEXT DEFAULT 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
-    phone_primary TEXT NOT NULL DEFAULT '+91 94473 60870',
-    phone_secondary TEXT DEFAULT '+91 90204 69647',
-    whatsapp_number TEXT NOT NULL DEFAULT '+91 94473 60870',
+    phone_primary TEXT NOT NULL DEFAULT '+91 89215 46584',
+    phone_secondary TEXT DEFAULT NULL,
+    whatsapp_number TEXT NOT NULL DEFAULT '+91 89215 46584',
     email TEXT NOT NULL DEFAULT 'info@khair.in',
     address_line TEXT NOT NULL DEFAULT 'Kondotty / Kottakkal, Malappuram, Kerala, India',
     location_details TEXT DEFAULT 'Close to Calicut International Airport',
@@ -786,9 +786,9 @@ INSERT INTO public.site_settings (
     'KHAIR International',
     'Your Journey Back to Wellbeing',
     'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
-    '+91 94473 60870',
-    '+91 90204 69647',
-    '+91 94473 60870',
+    '+91 89215 46584',
+    NULL,
+    '+91 89215 46584',
     'info@khair.in',
     'Kondotty / Kottakkal, Malappuram, Kerala, India',
     'Close to Calicut International Airport — Accessible by all means of transport with a calm and quiet environment for recovery and rest.',
@@ -1215,7 +1215,7 @@ In accordance with the Digital Personal Data Protection Act, 2023 (India), you h
 If you have questions about this Privacy Policy, wish to exercise your data rights, or need assistance with a privacy concern, please contact us:
 
 - Email: info@khair.in
-- Phone & WhatsApp: +91 94473 60870
+- Phone & WhatsApp: +91 89215 46584
 - Address: KHAIR International, Kondotty / Kottakkal, Malappuram, Kerala, India$pp_en$
 ), 'Privacy Policy | KHAIR International', 'Read how KHAIR International protects patient privacy, consultation data, and personal rights under India DPDP Act 2023.'),
 
@@ -1274,7 +1274,7 @@ If you have questions about this Privacy Policy, wish to exercise your data righ
 यदि इस गोपनीयता नीति के बारे में आपका कोई प्रश्न है या आप अपने डेटा अधिकारों का उपयोग करना चाहते हैं, तो हमसे संपर्क करें:
 
 - ईमेल: info@khair.in
-- फोन एवं व्हाट्सएप: +91 94473 60870
+- फोन एवं व्हाट्सएप: +91 89215 46584
 - पता: खैर इंटरनेशनल, कोंडोट्टी / कोट्टाक्कल, मलप्पुरम, केरल, भारत$pp_hi$
 ), 'गोपनीयता नीति | खैर इंटरनेशनल', 'जानें कि खैर इंटरनेशनल भारत के DPDP अधिनियम 2023 के तहत रोगी की गोपनीयता और परामर्श डेटा की सुरक्षा कैसे करता है।'),
 
@@ -1333,7 +1333,7 @@ If you have questions about this Privacy Policy, wish to exercise your data righ
 إذا كانت لديك أي أسئلة حول سياسة الخصوصية هذه أو رغبت في ممارسة حقوق بياناتك، يرجى التواصل معنا عبر:
 
 - البريد الإلكتروني: info@khair.in
-- الهاتف والواتساب: +91 94473 60870
+- الهاتف والواتساب: +91 89215 46584
 - العنوان: مركز خير الدولي، كوندوتي / كوتاكال، مالابورام، كيرلا، الهند$pp_ar$
 ), 'سياسة الخصوصية | مركز خير الدولي', 'تعرّف على كيفية حماية مركز خير الدولي لسرية المرضى وبيانات الاستشارات وحقوق البيانات بموجب قانون DPDP الهندي 2023.')
 ON CONFLICT (page_id, locale) DO UPDATE SET title = EXCLUDED.title, subtitle = EXCLUDED.subtitle, content = EXCLUDED.content, meta_title = EXCLUDED.meta_title, meta_description = EXCLUDED.meta_description;
@@ -1392,7 +1392,7 @@ These Terms of Service and any dispute arising out of or relating to your use of
 For questions regarding these Terms of Service or our patient services, please contact KHAIR International:
 
 - Email: info@khair.in
-- Phone & WhatsApp: +91 94473 60870
+- Phone & WhatsApp: +91 89215 46584
 - Address: KHAIR International, Kondotty / Kottakkal, Malappuram, Kerala, India$tos_en$
 ), 'Terms of Service | KHAIR International', 'Review the Terms of Service, medical disclaimer, appointment policy, and legal governance for KHAIR International, Kerala, India.'),
 
@@ -1448,7 +1448,7 @@ For questions regarding these Terms of Service or our patient services, please c
 इन सेवा की शर्तों या हमारी रोगी सेवाओं से संबंधित किसी भी प्रश्न के लिए कृपया संपर्क करें:
 
 - ईमेल: info@khair.in
-- फोन एवं व्हाट्सएप: +91 94473 60870
+- फोन एवं व्हाट्सएप: +91 89215 46584
 - पता: खैर इंटरनेशनल, कोंडोट्टी / कोट्टाक्कल, मलप्पुरम, केरल, भारत$tos_hi$
 ), 'सेवा की शर्तें | खैर इंटरनेशनल', 'खैर इंटरनेशनल, केरल (भारत) की सेवा की शर्तें, चिकित्सा अस्वीकरण, अपॉइंटमेंट नियम और कानूनी अधिकार क्षेत्र पढ़ें।'),
 
@@ -1504,7 +1504,7 @@ For questions regarding these Terms of Service or our patient services, please c
 لأي استفسار حول شروط الخدمة هذه أو خدمات المرضى، يرجى التواصل مع مركز خير الدولي:
 
 - البريد الإلكتروني: info@khair.in
-- الهاتف والواتساب: +91 94473 60870
+- الهاتف والواتساب: +91 89215 46584
 - العنوان: مركز خير الدولي، كوندوتي / كوتاكال، مالابورام، كيرلا، الهند$tos_ar$
 ), 'شروط الخدمة | مركز خير الدولي', 'اطلع على شروط الخدمة وإخلاء المسؤولية الطبية وسياسة المواعيد والقانون المنظم لمركز خير الدولي في كيرلا، الهند.')
 ON CONFLICT (page_id, locale) DO UPDATE SET title = EXCLUDED.title, subtitle = EXCLUDED.subtitle, content = EXCLUDED.content, meta_title = EXCLUDED.meta_title, meta_description = EXCLUDED.meta_description;
@@ -1531,9 +1531,9 @@ INSERT INTO public.seo_metadata (route_path, locale, title, description, og_titl
 ('/gallery', 'hi', 'सुविधाएं और उपचार गैलरी | खैर इंटरनेशनल', 'कोट्टाक्कल, केरल में हमारी नैदानिक सुविधाओं, उपचार कक्षों और शांत उद्यान की झलक देखें।', 'गैलरी | खैर इंटरनेशनल', 'खैर इंटरनेशनल के उपचारात्मक वातावरण की झलक।', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
 ('/gallery', 'ar', 'معرض المرافق وجلسات العلاج | مركز خير الدولي', 'شاهد صور مرافقنا الطبية وغرف العلاج الطبيعي والحدائق الهادئة في كوتاكال، كيرلا.', 'معرض الصور | مركز خير الدولي', 'اكتشف البيئة الاستشفائية في مركز خير الدولي.', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
 
-('/contact', 'en', 'Contact & Consultation | KHAIR International, Kerala', 'Book a consultation or reach our patient care desk at KHAIR International, Kottakkal / Kondotty, Kerala. Phone: +91 94473 60870.', 'Contact KHAIR International', 'Book appointments and contact our patient care team.', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
-('/contact', 'hi', 'संपर्क एवं परामर्श | खैर इंटरनेशनल, केरल', 'खैर इंटरनेशनल कोट्टाक्कल, केरल में परामर्श बुक करें। फोन: +91 94473 60870।', 'संपर्क करें | खैर इंटरनेशनल', 'अपॉइंटमेंट बुक करें और हमारी रोगी देखभाल टीम से संपर्क करें।', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
-('/contact', 'ar', 'اتصل بنا وحجز الاستشارات | مركز خير الدولي، كيرلا', 'احجز استشارة طبية أو تواصل مع مكتب رعاية المرضى في مركز خير الدولي في كوتاكال، كيرلا. هاتف: +91 94473 60870.', 'تواصل مع مركز خير الدولي', 'احجز موعد استشارة وتواصل مع فريق الرعاية الطبية.', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
+('/contact', 'en', 'Contact & Consultation | KHAIR International, Kerala', 'Book a consultation or reach our patient care desk at KHAIR International, Kottakkal / Kondotty, Kerala. Phone: +91 89215 46584.', 'Contact KHAIR International', 'Book appointments and contact our patient care team.', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
+('/contact', 'hi', 'संपर्क एवं परामर्श | खैर इंटरनेशनल, केरल', 'खैर इंटरनेशनल कोट्टाक्कल, केरल में परामर्श बुक करें। फोन: +91 89215 46584।', 'संपर्क करें | खैर इंटरनेशनल', 'अपॉइंटमेंट बुक करें और हमारी रोगी देखभाल टीम से संपर्क करें।', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
+('/contact', 'ar', 'اتصل بنا وحجز الاستشارات | مركز خير الدولي، كيرلا', 'احجز استشارة طبية أو تواصل مع مكتب رعاية المرضى في مركز خير الدولي في كوتاكال، كيرلا. هاتف: +91 89215 46584.', 'تواصل مع مركز خير الدولي', 'احجز موعد استشارة وتواصل مع فريق الرعاية الطبية.', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
 
 ('/privacy-policy', 'en', 'Privacy Policy | KHAIR International', 'How KHAIR International protects patient confidentiality, handles consultation enquiries, and upholds data rights under India DPDP Act 2023.', 'Privacy Policy | KHAIR International', 'Patient confidentiality and personal data protection at KHAIR International.', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),
 ('/privacy-policy', 'hi', 'गोपनीयता नीति | खैर इंटरनेशनल', 'जानें कि खैर इंटरनेशनल भारत के DPDP अधिनियम 2023 के तहत रोगी की गोपनीयता और परामर्श डेटा की सुरक्षा कैसे करता है।', 'गोपनीयता नीति | खैर इंटरनेशनल', 'खैर इंटरनेशनल में रोगी गोपनीयता और व्यक्तिगत डेटा सुरक्षा।', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1794570023/khair/homepage/rfvdukq5uok4cqkm6c9l.png', 'index, follow'),

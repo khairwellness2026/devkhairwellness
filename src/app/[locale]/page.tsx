@@ -108,7 +108,7 @@ export default async function HomePage({
       siteUrl,
       '/images/hero/hero-ayurveda-still-life.jpg'
     ),
-    telephone: settings?.phone_primary || '+91 94473 60870',
+    telephone: settings?.phone_primary || '+91 89215 46584',
     email: settings?.email || 'info@khair.in',
     address: {
       '@type': 'PostalAddress',

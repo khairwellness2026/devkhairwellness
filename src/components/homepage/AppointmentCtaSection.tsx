@@ -23,7 +23,7 @@ export default function AppointmentCtaSection({ locale, section, settings }: App
   const ctaHref = localizeHref(section?.cta_link, locale, '/contact#book-appointment');
   const whatsappLabel = section?.content?.whatsapp_label || t.chatOnWhatsApp;
 
-  const whatsappNumber = settings?.whatsapp_number || '+91 94473 60870';
+  const whatsappNumber = settings?.whatsapp_number || '+91 89215 46584';
   const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
 
   return (

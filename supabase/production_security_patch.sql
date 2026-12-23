@@ -74,16 +74,17 @@ CREATE POLICY "Public read gallery_image_translations"
     )
   );
 
--- 4. UPDATE VERIFIED PHONE & WHATSAPP NUMBER TO +91 94473 60870
+-- 4. UPDATE VERIFIED OFFICE PHONE & WHATSAPP NUMBER TO +91 89215 46584 (ONLY CONTACT)
 UPDATE public.site_settings
 SET
-  phone_primary = '+91 94473 60870',
-  whatsapp_number = '+91 94473 60870',
+  phone_primary = '+91 89215 46584',
+  phone_secondary = NULL,
+  whatsapp_number = '+91 89215 46584',
   updated_at = timezone('utc', now());
 
 UPDATE public.seo_metadata
 SET
-  description = replace(replace(description, '+91 94473 60670', '+91 94473 60870'), 'Lifestyle Clinic', 'Speech Therapy'),
+  description = replace(replace(replace(description, '+91 94473 60670', '+91 89215 46584'), '+91 94473 60870', '+91 89215 46584'), 'Lifestyle Clinic', 'Speech Therapy'),
   og_image = CASE
     WHEN og_image LIKE '%homepage-mockup%' THEN '/images/hero/hero-ayurveda-still-life.jpg'
     ELSE og_image

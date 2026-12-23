@@ -15,6 +15,9 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  KeyRound,
+  Copy,
+  Share2,
 } from 'lucide-react';
 
 interface StaffUser {
@@ -23,6 +26,48 @@ interface StaffUser {
   full_name?: string | null;
   role: UserRole;
   created_at?: string;
+}
+
+interface CreatedCredentials {
+  full_name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  loginUrl: string;
+}
+
+function generateClientPassword(length = 14): string {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghjkmnpqrstuvwxyz';
+  const digits = '23456789';
+  const symbols = '@#$%&*!';
+  const all = upper + lower + digits + symbols;
+
+  const randInt = (max: number) => {
+    const buf = new Uint32Array(1);
+    window.crypto.getRandomValues(buf);
+    return buf[0] % max;
+  };
+  const pick = (set: string) => set[randInt(set.length)];
+
+  const chars = [
+    pick(upper),
+    pick(upper),
+    pick(lower),
+    pick(lower),
+    pick(digits),
+    pick(digits),
+    pick(symbols),
+    pick(symbols),
+  ];
+  while (chars.length < length) {
+    chars.push(pick(all));
+  }
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
 }
 
 export default function UsersManagerClient({
@@ -36,6 +81,8 @@ export default function UsersManagerClient({
   const [users, setUsers] = useState<StaffUser[]>(initialUsers);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+  const [createdCreds, setCreatedCreds] = useState<CreatedCredentials | null>(null);
+  const [copiedCreds, setCopiedCreds] = useState(false);
 
   // Inline full_name editing state
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
@@ -82,12 +129,29 @@ export default function UsersManagerClient({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to create staff user');
 
+      const submittedEmail = newUserForm.email.trim();
+      const submittedName = newUserForm.full_name.trim();
+      const submittedRole = newUserForm.role;
+      const submittedPassword = newUserForm.password;
+
       if (data.user) {
         setUsers((prev) => [data.user as StaffUser, ...prev]);
       }
+      const origin =
+        typeof window !== 'undefined' && window.location.origin
+          ? window.location.origin
+          : 'https://khairhealthcare.in';
+      setCreatedCreds({
+        full_name: submittedName,
+        email: submittedEmail,
+        password: submittedPassword,
+        role: submittedRole,
+        loginUrl: `${origin}/admin/login`,
+      });
+      setCopiedCreds(false);
       setNotice({
         type: 'success',
-        msg: `Staff account created for ${newUserForm.email.trim()} (${newUserForm.role}).`,
+        msg: `Staff account created for ${submittedEmail} (${submittedRole}). Copy and share the login details below.`,
       });
       setShowAddModal(false);
       setNewUserForm({ email: '', full_name: '', role: 'EDITOR', password: '' });
@@ -212,6 +276,31 @@ export default function UsersManagerClient({
     }
   };
 
+  const formatCredentialsText = (creds: CreatedCredentials) =>
+    [
+      'KHAIR International — Admin Panel Login',
+      `Name: ${creds.full_name}`,
+      `Role: ${creds.role}`,
+      `Login URL: ${creds.loginUrl}`,
+      `Email: ${creds.email}`,
+      `Password: ${creds.password}`,
+      'Please keep these credentials confidential.',
+    ].join('\n');
+
+  const handleCopyCredentials = async () => {
+    if (!createdCreds) return;
+    try {
+      await navigator.clipboard.writeText(formatCredentialsText(createdCreds));
+      setCopiedCreds(true);
+      setTimeout(() => setCopiedCreds(false), 3000);
+    } catch {
+      setNotice({
+        type: 'error',
+        msg: 'Could not copy automatically. Please select and copy the details manually.',
+      });
+    }
+  };
+
   return (
     <div className="space-y-4">
       {notice && (
@@ -228,6 +317,85 @@ export default function UsersManagerClient({
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
           )}
           <span>{notice.msg}</span>
+        </div>
+      )}
+
+      {createdCreds && (
+        <div className="bg-[#FAF7EF] rounded-3xl p-5 sm:p-6 border border-khair-gold/50 shadow-sm space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[10px] font-bold tracking-widest uppercase text-khair-botanical">
+                ONE-TIME SHAREABLE CREDENTIALS
+              </span>
+              <h4 className="font-serif text-lg font-bold text-khair-deepForest">
+                Login Details for {createdCreds.full_name}
+              </h4>
+              <p className="text-[11px] text-gray-600 mt-0.5">
+                Copy or share these login details now — passwords are encrypted and won&apos;t be
+                shown again once dismissed.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCreatedCreds(null)}
+              aria-label="Dismiss credentials card"
+              className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white rounded-2xl p-4 border border-khair-softBeige text-xs">
+            <div>
+              <span className="text-[10px] font-bold uppercase text-gray-400 block">Login URL</span>
+              <span className="font-mono text-khair-deepForest break-all">
+                {createdCreds.loginUrl}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase text-gray-400 block">Role</span>
+              <span className="font-semibold text-khair-botanical">{createdCreds.role}</span>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase text-gray-400 block">Email</span>
+              <span className="font-mono text-gray-800 break-all">{createdCreds.email}</span>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase text-gray-400 block">Password</span>
+              <span className="font-mono font-bold text-khair-deepForest select-all">
+                {createdCreds.password}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleCopyCredentials}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-xl transition-colors cursor-pointer"
+            >
+              {copiedCreds ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedCreds ? 'Copied Login Details!' : 'Copy Login Details'}</span>
+            </button>
+
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(formatCredentialsText(createdCreds))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-khair-deepForest bg-white hover:bg-emerald-50 border border-khair-softBeige hover:border-emerald-300 rounded-xl transition-colors"
+            >
+              <Share2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Share via WhatsApp</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setCreatedCreds(null)}
+              className="px-3 py-2 text-xs font-semibold text-gray-500 hover:text-gray-700 cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
         </div>
       )}
 
@@ -420,7 +588,7 @@ export default function UsersManagerClient({
                   maxLength={255}
                   value={newUserForm.email}
                   onChange={(e) => setNewUserForm({ ...newUserForm, email: e.target.value })}
-                  placeholder="coordinator@khair.in"
+                  placeholder="coordinator@khairhealthcare.in"
                   className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
                 />
               </div>
@@ -443,9 +611,23 @@ export default function UsersManagerClient({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Temporary Password (min 10 characters) *
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Temporary Password (min 10 characters) *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const pwd = generateClientPassword(14);
+                      setNewUserForm((prev) => ({ ...prev, password: pwd }));
+                      setShowPassword(true);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-khair-botanical hover:text-khair-deepForest cursor-pointer"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    <span>Generate Strong</span>
+                  </button>
+                </div>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}

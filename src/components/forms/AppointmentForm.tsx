@@ -337,7 +337,7 @@ export default function AppointmentForm({
                   dir="ltr"
                   aria-invalid={Boolean(fieldErrors.phone)}
                   aria-describedby={fieldErrors.phone ? `${phoneId}-err` : undefined}
-                  placeholder="+91 94473 60870"
+                  placeholder="+91 89215 46584"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   className={`w-full px-4 py-3 text-sm rounded-xl border focus:ring-1 outline-none transition-colors pl-10 rtl:pl-4 rtl:pr-10 ${

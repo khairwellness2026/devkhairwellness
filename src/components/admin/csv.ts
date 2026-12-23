@@ -1,7 +1,7 @@
 /**
  * Safely escapes a CSV cell according to RFC 4180 while preventing spreadsheet
  * formula injection without corrupting standard international phone numbers
- * (e.g. "+91 94473 60870").
+ * (e.g. "+91 89215 46584").
  */
 const SAFE_PHONE_PATTERN = /^[+-]\d[\d\s]{4,24}$/;
 

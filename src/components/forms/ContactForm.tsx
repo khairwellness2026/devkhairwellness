@@ -255,7 +255,7 @@ export default function ContactForm({ locale }: ContactFormProps) {
                 dir="ltr"
                 aria-invalid={Boolean(fieldErrors.phone)}
                 aria-describedby={fieldErrors.phone ? `${phoneId}-err` : undefined}
-                placeholder="+91 94473 60870"
+                placeholder="+91 89215 46584"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className={`w-full px-4 py-2.5 text-sm rounded-xl border outline-none transition-colors ${

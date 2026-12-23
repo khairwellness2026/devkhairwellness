@@ -428,7 +428,7 @@ export default function SeoManagerClient({ initialRecords, userRole }: Props) {
                   dir="ltr"
                   value={form.canonical_url}
                   onChange={(e) => setForm({ ...form, canonical_url: e.target.value })}
-                  placeholder={`https://khair.in/${activeLocale}${editingPath === '/' ? '' : editingPath}`}
+                  placeholder={`https://khairhealthcare.in/${activeLocale}${editingPath === '/' ? '' : editingPath}`}
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none font-mono"
                 />
               </div>

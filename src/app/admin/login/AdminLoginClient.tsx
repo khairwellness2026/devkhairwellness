@@ -88,7 +88,7 @@ function LoginFormInner() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="staff@khair.in"
+                placeholder="staff@khairhealthcare.in"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-4 py-3 pl-10 text-xs rounded-xl border border-khair-softBeige bg-gray-50/50 focus:bg-white focus:border-khair-gold focus:ring-1 focus:ring-khair-gold outline-none transition-all placeholder:text-gray-400"

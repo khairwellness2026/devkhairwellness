@@ -31,7 +31,7 @@ export async function generateMetadata({
     fallbackTitle: page?.meta_title || 'Contact & Location | KHAIR International, Kerala',
     fallbackDescription:
       page?.meta_description ||
-      'Get in touch with KHAIR International in Kottakkal, Kerala. Call +91 94473 60870 or book appointments online.',
+      'Get in touch with KHAIR International in Kottakkal, Kerala. Call +91 89215 46584 or book appointments online.',
   });
 }
 
@@ -51,9 +51,9 @@ export default async function ContactPage({
     getPageContent('contact', appLocale),
   ]);
 
-  const phonePrimary = settings?.phone_primary || '+91 94473 60870';
-  const phoneSecondary = settings?.phone_secondary || '+91 90204 69647';
-  const whatsappNumber = settings?.whatsapp_number || '+91 94473 60870';
+  const phonePrimary = settings?.phone_primary || '+91 89215 46584';
+  const phoneSecondary = settings?.phone_secondary?.trim() || '';
+  const whatsappNumber = settings?.whatsapp_number || '+91 89215 46584';
   const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
   const email = settings?.email || 'info@khair.in';
   const address = settings?.address_line || t.defaultAddress;

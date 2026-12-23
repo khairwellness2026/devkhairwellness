@@ -76,9 +76,9 @@ function buildInitialForm(initialSettings: SiteSettings | null): SettingsFormSta
     site_name: 'KHAIR International',
     tagline: 'Your Journey Back to Wellbeing',
     sub_tagline: 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
-    phone_primary: '+91 94473 60870',
-    phone_secondary: '+91 90204 69647',
-    whatsapp_number: '+91 94473 60870',
+    phone_primary: '+91 89215 46584',
+    phone_secondary: '',
+    whatsapp_number: '+91 89215 46584',
     email: 'info@khair.in',
     address_line: 'Kondotty / Kottakkal, Malappuram, Kerala, India',
     location_details: 'Close to Calicut International Airport',
@@ -295,7 +295,7 @@ export default function SettingsClient({
                       dir="ltr"
                       value={form.phone_primary}
                       onChange={(e) => setForm({ ...form, phone_primary: e.target.value })}
-                      placeholder="+91 94473 60870"
+                      placeholder="+91 89215 46584"
                       className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
                     />
                   </div>
@@ -308,7 +308,7 @@ export default function SettingsClient({
                       dir="ltr"
                       value={form.phone_secondary}
                       onChange={(e) => setForm({ ...form, phone_secondary: e.target.value })}
-                      placeholder="+91 90204 69647"
+                      placeholder="Optional secondary number"
                       className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
                     />
                   </div>
@@ -322,7 +322,7 @@ export default function SettingsClient({
                       dir="ltr"
                       value={form.whatsapp_number}
                       onChange={(e) => setForm({ ...form, whatsapp_number: e.target.value })}
-                      placeholder="+91 94473 60870"
+                      placeholder="+91 89215 46584"
                       className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:border-khair-gold outline-none"
                     />
                   </div>

@@ -25,7 +25,7 @@ const PLATFORM_OPTIONS = [
   { value: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/@khairinternational' },
   { value: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/company/khairinternational' },
   { value: 'x', label: 'X (Twitter)', placeholder: 'https://x.com/khairinternational' },
-  { value: 'whatsapp', label: 'WhatsApp', placeholder: 'https://wa.me/919447360870' },
+  { value: 'whatsapp', label: 'WhatsApp', placeholder: 'https://wa.me/918921546584' },
   { value: 'tiktok', label: 'TikTok', placeholder: 'https://tiktok.com/@khairinternational' },
 ] as const;
 

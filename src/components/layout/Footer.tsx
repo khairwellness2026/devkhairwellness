@@ -98,8 +98,8 @@ export default function Footer({
   };
 
   const siteName = settings?.site_name || t.brandNameFallback;
-  const phonePrimary = settings?.phone_primary || '+91 94473 60870';
-  const phoneSecondary = settings?.phone_secondary || '+91 90204 69647';
+  const phonePrimary = settings?.phone_primary || '+91 89215 46584';
+  const phoneSecondary = settings?.phone_secondary?.trim() || '';
   const email = settings?.email || 'info@khair.in';
   const address = settings?.address_line || t.defaultAddress;
   const footerText = settings?.footer_text || t.footerCopyrightFallback;

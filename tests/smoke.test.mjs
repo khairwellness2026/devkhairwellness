@@ -83,7 +83,7 @@ test('sanitizeSearchQuery strips PostgREST filter injection characters', () => {
 
 test('escapeCsvCell neutralizes spreadsheet formula injection and escapes quotes', () => {
   assert.equal(escapeCsvCell('=CMD("calc")'), `"'=CMD(""calc"")"`);
-  assert.equal(escapeCsvCell('+91 94473 60870'), `"'` + `+91 94473 60870"`);
+  assert.equal(escapeCsvCell('+91 89215 46584'), `"'` + `+91 89215 46584"`);
   assert.equal(escapeCsvCell('Normal "Patient"'), `"Normal ""Patient"""`);
 });
 
@@ -92,7 +92,7 @@ test('localizeHref prepends/rewrites active locale, preserves safe external URLs
   assert.equal(localizeHref('/departments', 'hi', '/departments'), '/hi/departments');
   assert.equal(localizeHref('/en/about', 'ar', '/about'), '/ar/about');
   assert.equal(localizeHref('/hi/', 'ar', '/'), '/ar');
-  assert.equal(localizeHref('https://wa.me/919447360870', 'en', '/'), 'https://wa.me/919447360870');
+  assert.equal(localizeHref('https://wa.me/918921546584', 'en', '/'), 'https://wa.me/918921546584');
   assert.equal(localizeHref('javascript:alert(1)', 'en', '/contact'), '/en/contact');
   assert.equal(localizeHref('', 'en', '/contact'), '/en/contact');
 });
@@ -110,9 +110,9 @@ test('sanitizeHttpUrl allows only http(s) URLs and rejects javascript/data URIs'
 });
 
 test('normalizeLocalizedDigits converts Arabic-Indic, Eastern Arabic, and Devanagari numerals', () => {
-  assert.equal(normalizeLocalizedDigits('+٩١ ٩٤٤٧٣ ٦٠٨٧٠'), '+91 94473 60870');
-  assert.equal(normalizeLocalizedDigits('+۹۱ ۹۴۴۷۳ ۶۰۸۷۰'), '+91 94473 60870');
-  assert.equal(normalizeLocalizedDigits('+९१ ९४४७३ ६०८७०'), '+91 94473 60870');
+  assert.equal(normalizeLocalizedDigits('+٩١ ٨٩٢١٥ ٤٦٥٨٤'), '+91 89215 46584');
+  assert.equal(normalizeLocalizedDigits('+۹۱ ۸۹۲۱۵ ۴۶۵۸۴'), '+91 89215 46584');
+  assert.equal(normalizeLocalizedDigits('+९१ ८९२१५ ४६५८४'), '+91 89215 46584');
 });
 
 test('serializeJsonLd escapes script break-out characters', () => {
@@ -140,6 +140,8 @@ test('production security checks: no hardcoded backdoor credentials or old phone
     const content = fs.readFileSync(file, 'utf8');
     assert.ok(!content.includes('KhairAdmin2026!'), `Hardcoded password found in ${file}`);
     assert.ok(!content.includes('60670'), `Outdated phone number 60670 found in ${file}`);
+    assert.ok(!content.includes('60870'), `Outdated phone number 60870 found in ${file}`);
+    assert.ok(!content.includes('90204'), `Outdated secondary phone number 90204 found in ${file}`);
     assert.ok(!content.includes('gallery_image_id'), `Invalid DB column gallery_image_id found in ${file}`);
     assert.ok(!content.includes('shadow-xs'), `Invalid Tailwind v3 class shadow-xs found in ${file}`);
     assert.ok(!content.includes('backdrop-blur-xs'), `Invalid Tailwind v3 class backdrop-blur-xs found in ${file}`);

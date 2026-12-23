@@ -8,7 +8,7 @@ const DEFAULT_OG_IMAGE = '/images/hero/hero-ayurveda-still-life.jpg';
  * Single source of truth for the canonical public site URL (no trailing slash).
  */
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://khair.in').replace(/\/+$/, '');
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://khairhealthcare.in').replace(/\/+$/, '');
 }
 
 /**

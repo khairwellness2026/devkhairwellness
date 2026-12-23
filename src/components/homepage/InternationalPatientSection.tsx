@@ -27,9 +27,9 @@ export default function InternationalPatientSection({
 
   const t = getUITranslations(locale);
 
-  const phonePrimary = settings?.phone_primary || '+91 94473 60870';
+  const phonePrimary = settings?.phone_primary || '+91 89215 46584';
   const cleanPhone = phonePrimary.replace(/\s+/g, '');
-  const whatsappNumber = settings?.whatsapp_number || '+91 94473 60870';
+  const whatsappNumber = settings?.whatsapp_number || '+91 89215 46584';
   const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
 
   const badge = section?.subtitle || t.intlPatientsBadge;
