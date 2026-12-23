@@ -68,27 +68,27 @@ export default function WhyChooseSection({ section }: WhyChooseProps) {
   }
 
   return (
-    <section className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="bg-khair-deepForest rounded-3xl p-7 sm:p-10 lg:p-14 text-white border border-khair-gold/25">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start lg:items-center">
+    <section className="py-6 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-khair-deepForest rounded-2xl sm:rounded-3xl p-5 sm:p-10 lg:p-14 text-white border border-khair-gold/25">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start lg:items-center">
           {/* Left Title Column */}
           <div
             className={
               rawPillars.length > 0
-                ? 'lg:col-span-4 space-y-3 border-b lg:border-b-0 lg:border-r rtl:lg:border-r-0 rtl:lg:border-l border-white/15 pb-6 lg:pb-0 lg:pr-8 rtl:lg:pr-0 rtl:lg:pl-8'
+                ? 'lg:col-span-4 space-y-2.5 sm:space-y-3 border-b lg:border-b-0 lg:border-r rtl:lg:border-r-0 rtl:lg:border-l border-white/15 pb-5 lg:pb-0 lg:pr-8 rtl:lg:pr-0 rtl:lg:pl-8'
                 : 'lg:col-span-12 space-y-3'
             }
           >
             {badge && (
-              <div className="inline-flex items-center gap-2.5">
+              <div className="inline-flex items-center gap-2">
                 <span className="w-5 h-[1px] bg-khair-gold" />
-                <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-khair-goldLight">
+                <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-khair-goldLight">
                   {badge}
                 </span>
               </div>
             )}
             {heading && (
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.15]">
+              <h2 className="font-serif text-[26px] sm:text-4xl font-bold tracking-tight text-white leading-[1.15]">
                 {heading}
               </h2>
             )}
@@ -99,20 +99,23 @@ export default function WhyChooseSection({ section }: WhyChooseProps) {
             )}
           </div>
 
-          {/* Right Pillars Grid */}
+          {/* Right Pillars Grid — crisp 2x2 on phones, 4-col on desktop */}
           {rawPillars.length > 0 && (
             <div className="lg:col-span-8">
-              <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-7">
                 {rawPillars.map((pillar, idx) => (
-                  <div key={idx} className="flex flex-col items-start space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/[0.07] border border-white/10 flex items-center justify-center flex-shrink-0">
+                  <div
+                    key={idx}
+                    className="flex flex-col items-start space-y-2.5 sm:space-y-3 p-3.5 sm:p-0 rounded-xl sm:rounded-none bg-white/[0.04] sm:bg-transparent border border-white/[0.08] sm:border-0"
+                  >
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center flex-shrink-0">
                       {getPillarIcon(pillar.icon, idx)}
                     </div>
-                    <div className="space-y-1.5">
-                      <h4 className="font-serif text-lg font-bold text-white leading-snug">
+                    <div className="space-y-1 sm:space-y-1.5">
+                      <h4 className="font-serif text-[16px] sm:text-lg font-bold text-white leading-snug">
                         {pillar.title}
                       </h4>
-                      <p className="text-xs text-khair-warmIvory/75 leading-relaxed">
+                      <p className="text-[11.5px] sm:text-xs text-khair-warmIvory/75 leading-relaxed">
                         {pillar.desc}
                       </p>
                     </div>

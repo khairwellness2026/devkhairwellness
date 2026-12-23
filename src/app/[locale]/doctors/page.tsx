@@ -65,7 +65,7 @@ export default async function DoctorsPage({
   });
 
   return (
-    <div className="bg-white py-16 sm:py-20">
+    <div className="bg-white py-10 sm:py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
@@ -74,26 +74,26 @@ export default async function DoctorsPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(listLd) }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-16">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
           <div className="inline-flex items-center gap-2">
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
-            <span className="text-xs font-bold tracking-widest uppercase text-khair-botanical">
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
+            <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-khair-botanical">
               {t.clinicalTeamBadge}
             </span>
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-khair-deepForest">
+          <h1 className="font-serif text-[30px] sm:text-5xl font-bold tracking-tight text-khair-deepForest leading-[1.15]">
             {t.meetMedicalExperts}
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+          <p className="text-[13px] sm:text-base text-gray-600 leading-relaxed font-normal">
             {t.doctorsIntro}
           </p>
         </div>
 
         {doctors.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
             {doctors.map((doc) => (
               <div
                 key={doc.id}

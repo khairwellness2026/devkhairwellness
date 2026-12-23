@@ -60,7 +60,7 @@ export default function FloatingWhatsApp({ locale, settings }: FloatingWhatsAppP
         <div
           role="dialog"
           aria-label={t.liveWhatsappHeading}
-          className="w-[300px] sm:w-[320px] rounded-2xl bg-white border border-khair-softBeige shadow-xl overflow-hidden"
+          className="w-[calc(100vw-2rem)] max-w-[320px] rounded-2xl bg-white border border-khair-softBeige shadow-xl overflow-hidden"
         >
           {/* Header */}
           <div className="bg-khair-deepForest text-white px-4 py-3.5 flex items-center justify-between gap-3">
@@ -139,7 +139,7 @@ export default function FloatingWhatsApp({ locale, settings }: FloatingWhatsAppP
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={t.liveWhatsappFloatingLabel}
-        className="inline-flex items-center gap-2.5 p-1.5 sm:pl-2 sm:pr-4 rtl:sm:pl-4 rtl:sm:pr-2 rounded-full bg-white hover:bg-[#FAF7EF] text-khair-deepForest shadow-lg border border-khair-softBeige hover:border-khair-gold/60 transition-all cursor-pointer"
+        className="inline-flex items-center gap-2.5 p-1 sm:p-1.5 sm:pl-2 sm:pr-4 rtl:sm:pl-4 rtl:sm:pr-2 rounded-full bg-white hover:bg-[#FAF7EF] text-khair-deepForest shadow-[0_8px_24px_-4px_rgba(7,61,44,0.22)] border border-khair-softBeige hover:border-khair-gold/60 transition-all active:scale-95 cursor-pointer"
       >
         <span className="flex items-center justify-center w-10 h-10 rounded-full bg-[#25D366] text-white flex-shrink-0">
           <WhatsAppIcon className="w-5 h-5" />

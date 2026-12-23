@@ -33,7 +33,7 @@ export default function HeroSection({ locale, section }: HeroProps) {
   const hasWellbeing = locale === 'en' && title.includes('Wellbeing');
 
   return (
-    <section className="relative w-full overflow-hidden flex items-start sm:items-center bg-khair-warmIvory min-h-[480px] sm:min-h-[540px] lg:min-h-[600px]">
+    <section className="relative w-full overflow-hidden flex items-start md:items-center bg-khair-warmIvory min-h-[430px] xs:min-h-[470px] sm:min-h-[540px] lg:min-h-[600px]">
       {desktopImage ? (
         <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
           <picture className="block w-full h-full">
@@ -42,30 +42,31 @@ export default function HeroSection({ locale, section }: HeroProps) {
               src={desktopImage}
               alt={title || t.heroImageAlt}
               fetchPriority="high"
-              className="w-full h-full object-cover object-center md:object-right md:rtl:object-left"
+              className="w-full h-full object-cover object-bottom md:object-right md:rtl:object-left"
             />
           </picture>
-          {/* Gentle warm-ivory editorial scrim so dark serif typography always reads effortlessly */}
+          {/* Desktop warm-ivory editorial scrim */}
           <div className="hidden md:block absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#FAF7EF]/92 via-[#FAF7EF]/68 to-transparent" />
-          <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#FAF7EF]/88 via-[#FAF7EF]/55 to-transparent" />
+          {/* Mobile top-only ivory veil so headline & booking CTA sit crisp while bottom imagery glows clearly */}
+          <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#FAF7EF]/95 via-[#FAF7EF]/45 via-42% to-transparent" />
         </div>
       ) : (
         <div className="absolute inset-0 w-full h-full bg-khair-warmIvory" />
       )}
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-12 pb-16 sm:py-20 lg:py-24">
-        <div className="w-full max-w-[300px] xs:max-w-sm sm:max-w-lg lg:max-w-xl space-y-5 sm:space-y-6">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 pb-40 xs:pb-44 md:py-20 lg:py-24">
+        <div className="w-full max-w-[290px] xs:max-w-sm sm:max-w-lg lg:max-w-xl space-y-4 md:space-y-6">
           {subtitle && (
-            <div className="inline-flex items-center gap-2.5">
-              <span className="w-6 h-[1px] bg-khair-gold flex-shrink-0" />
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-khair-botanical">
+            <div className="inline-flex items-center gap-2">
+              <span className="w-5 md:w-6 h-[1.5px] bg-khair-gold flex-shrink-0" />
+              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-khair-botanical">
                 {subtitle}
               </span>
             </div>
           )}
 
           {title && (
-            <h1 className="font-serif text-[32px] xs:text-[36px] sm:text-5xl lg:text-[56px] font-bold tracking-tight text-khair-deepForest leading-[1.15] sm:leading-[1.1]">
+            <h1 className="font-serif text-[34px] xs:text-[38px] sm:text-5xl lg:text-[56px] font-bold tracking-tight text-khair-deepForest leading-[1.08] sm:leading-[1.1]">
               {hasWellbeing ? (
                 <>
                   <span className="block sm:inline">
@@ -74,7 +75,7 @@ export default function HeroSection({ locale, section }: HeroProps) {
                   <span className="block sm:inline sm:before:content-['_']">
                     {parts[0].trim().split(' ').slice(2).join(' ')}
                     {parts[0].trim().split(' ').slice(2).length > 0 ? ' ' : ''}
-                    <span className="italic font-normal text-khair-botanical underline decoration-khair-gold/45 underline-offset-4 sm:underline-offset-8">
+                    <span className="italic font-normal text-khair-botanical underline decoration-khair-gold/55 underline-offset-4 sm:underline-offset-8">
                       Wellbeing
                     </span>
                     {parts[1]}
@@ -86,32 +87,34 @@ export default function HeroSection({ locale, section }: HeroProps) {
             </h1>
           )}
 
+          {/* Description shown on tablet/desktop only — keeps mobile hero clean and legible */}
           {description && (
-            <p className="text-xs sm:text-[15px] text-khair-charcoal/80 leading-relaxed line-clamp-3 sm:line-clamp-none max-w-lg">
+            <p className="hidden md:block text-[15px] text-khair-charcoal/80 leading-relaxed max-w-lg">
               {description}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1 md:pt-1">
             <Link
               href={ctaLink}
-              className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-full shadow-sm transition-colors duration-200"
+              className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 text-[13px] sm:text-sm font-semibold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-full shadow-[0_10px_24px_-8px_rgba(7,61,44,0.45)] sm:shadow-sm transition-all duration-200 active:scale-[0.98]"
             >
               <span>{ctaLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-khair-goldLight group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-khair-goldLight group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform flex-shrink-0" />
             </Link>
 
+            {/* Secondary Services button shown on desktop/tablet only — mobile focuses on primary booking CTA */}
             {secondaryLabel && (
               <Link
                 href={secondaryLink}
-                className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-khair-deepForest bg-white/90 hover:bg-white rounded-full border border-khair-softBeige hover:border-khair-gold/60 transition-colors duration-200"
+                className="hidden md:inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-khair-deepForest bg-white/90 hover:bg-white rounded-full border border-khair-softBeige hover:border-khair-gold/60 transition-colors duration-200"
               >
                 <span>{secondaryLabel}</span>
               </Link>
             )}
           </div>
 
-          <div className="hidden sm:flex items-center gap-2.5 pt-1 text-xs text-khair-deepForest/75 font-medium">
+          <div className="hidden md:flex items-center gap-2.5 pt-1 text-xs text-khair-deepForest/75 font-medium">
             <span className="w-5 h-[1px] bg-khair-gold flex-shrink-0" />
             <span>{t.heroTrustLine}</span>
           </div>

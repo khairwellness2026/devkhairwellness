@@ -149,15 +149,15 @@ export default function Header({ locale, departments, settings, navigation = [] 
           : 'bg-white/90 backdrop-blur-sm border-b border-khair-softBeige/60'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[72px] sm:h-20">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-[62px] sm:h-20">
           {/* Logo & Brand Identity */}
           <Link
             href={`/${locale}`}
-            className="flex items-center gap-2 sm:gap-2.5 group"
+            className="flex items-center gap-1.5 sm:gap-2.5 group min-w-0"
           >
             {settings?.emblem_url && (
-              <div className="relative w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 flex-shrink-0">
+              <div className="relative w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 flex-shrink-0">
                 <img
                   src={settings.emblem_url}
                   alt={t.brandEmblemAlt}
@@ -166,7 +166,7 @@ export default function Header({ locale, departments, settings, navigation = [] 
               </div>
             )}
             {settings?.logo_url ? (
-              <div className="relative h-9 sm:h-10 md:h-12 flex items-center flex-shrink-0">
+              <div className="relative h-8 sm:h-10 md:h-12 flex items-center flex-shrink-0">
                 <img
                   src={settings.logo_url}
                   alt={siteName}
@@ -175,10 +175,10 @@ export default function Header({ locale, departments, settings, navigation = [] 
               </div>
             ) : (
               <div className="flex flex-col justify-center">
-                <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-khair-deepForest leading-none">
+                <span className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-khair-deepForest leading-none">
                   {siteName}
                 </span>
-                <span className="text-[10px] sm:text-xs text-khair-goldDark font-medium tracking-wider uppercase mt-1">
+                <span className="text-[9px] sm:text-xs text-khair-goldDark font-medium tracking-wider uppercase mt-0.5 sm:mt-1">
                   {settings?.tagline || t.brandTaglineFallback}
                 </span>
               </div>
@@ -333,94 +333,114 @@ export default function Header({ locale, departments, settings, navigation = [] 
 
       {/* Mobile & Tablet Navigation Drawer (< lg) */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-khair-softBeige px-4 pt-3 pb-6 shadow-lg max-h-[calc(100vh-5rem)] overflow-y-auto">
-          <nav className="flex flex-col gap-2 text-sm font-medium text-khair-charcoal">
-            {navItems.map((item) => {
-              if (isDepartmentsPath(item.path)) {
-                return (
-                  <div key={item.id} className="border-b border-gray-100 pb-1">
-                    <button
-                      type="button"
-                      aria-expanded={mobileDeptOpen}
-                      onClick={() => setMobileDeptOpen((prev) => !prev)}
-                      className="w-full py-2 flex items-center justify-between text-left rtl:text-right hover:text-khair-botanical cursor-pointer"
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-gray-400 transition-transform ${
-                          mobileDeptOpen ? 'rotate-180 text-khair-botanical' : ''
+        <>
+          <div
+            onClick={closeMobileMenu}
+            aria-hidden="true"
+            className="lg:hidden fixed inset-x-0 top-[62px] sm:top-20 bottom-0 bg-khair-deepForest/25 backdrop-blur-[2px] z-30"
+          />
+          <div className="lg:hidden relative z-40 bg-white border-b border-khair-softBeige px-4 pt-3 pb-6 shadow-xl max-h-[calc(100vh-4rem)] overflow-y-auto">
+            <nav className="flex flex-col gap-1 text-[14px] font-medium text-khair-charcoal">
+              {navItems.map((item) => {
+                const active = isActivePath(item.path);
+                if (isDepartmentsPath(item.path)) {
+                  return (
+                    <div key={item.id} className="rounded-xl overflow-hidden">
+                      <button
+                        type="button"
+                        aria-expanded={mobileDeptOpen}
+                        onClick={() => setMobileDeptOpen((prev) => !prev)}
+                        className={`w-full px-3 py-3 rounded-xl flex items-center justify-between text-left rtl:text-right transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#FAF7EF] text-khair-deepForest font-semibold'
+                            : 'hover:bg-[#FAF7EF]/70 hover:text-khair-deepForest'
                         }`}
-                      />
-                    </button>
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          {active && <span className="w-1.5 h-1.5 rounded-full bg-khair-gold" />}
+                          <span>{item.label}</span>
+                        </span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-khair-goldDark transition-transform duration-200 ${
+                            mobileDeptOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
 
-                    {mobileDeptOpen && (
-                      <div className="ps-3 pb-2 space-y-1.5">
-                        {departments.map((dept) => (
+                      {mobileDeptOpen && (
+                        <div className="mt-1 mb-2 ps-4 pe-2 space-y-1 border-s-2 border-khair-gold/40 ms-3">
+                          {departments.map((dept) => (
+                            <Link
+                              key={dept.id}
+                              href={`/${locale}/departments/${dept.slug}`}
+                              onClick={closeMobileMenu}
+                              className="block py-2 px-2.5 rounded-lg text-xs text-khair-charcoal/85 hover:bg-[#FAF7EF] hover:text-khair-deepForest transition-colors"
+                            >
+                              {dept.name}
+                            </Link>
+                          ))}
                           <Link
-                            key={dept.id}
-                            href={`/${locale}/departments/${dept.slug}`}
+                            href={`/${locale}/departments`}
                             onClick={closeMobileMenu}
-                            className="block py-1.5 text-xs text-khair-charcoal/85 hover:text-khair-botanical"
+                            className="inline-flex items-center gap-1 py-1.5 px-2.5 text-xs font-semibold text-khair-botanical hover:underline"
                           >
-                            {dept.name}
+                            <span>{t.viewAllDepartments}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                           </Link>
-                        ))}
-                        <Link
-                          href={`/${locale}/departments`}
-                          onClick={closeMobileMenu}
-                          className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-khair-botanical hover:underline"
-                        >
-                          <span>{t.viewAllDepartments}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
-                        </Link>
-                      </div>
-                    )}
-                  </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={localizeHref(item.path, locale, '/')}
+                    onClick={closeMobileMenu}
+                    className={`px-3 py-3 rounded-xl flex items-center gap-2 transition-colors ${
+                      active
+                        ? 'bg-[#FAF7EF] text-khair-deepForest font-semibold'
+                        : 'hover:bg-[#FAF7EF]/70 hover:text-khair-deepForest'
+                    }`}
+                  >
+                    {active && <span className="w-1.5 h-1.5 rounded-full bg-khair-gold" />}
+                    <span>{item.label}</span>
+                  </Link>
                 );
-              }
+              })}
 
-              return (
+              <div className="pt-4 mt-2 border-t border-khair-softBeige grid grid-cols-1 gap-2.5">
                 <Link
-                  key={item.id}
-                  href={localizeHref(item.path, locale, '/')}
+                  href={`/${locale}/contact#book-appointment`}
                   onClick={closeMobileMenu}
-                  className="py-2 border-b border-gray-100 hover:text-khair-botanical"
+                  className="flex items-center justify-center gap-2 py-3.5 text-xs font-semibold text-white bg-khair-deepForest hover:bg-khair-darkGreen rounded-full shadow-sm"
                 >
-                  {item.label}
+                  <span>{t.bookAppointment}</span>
+                  <ArrowUpRight className="w-4 h-4 text-khair-goldLight rtl:-scale-x-100" />
                 </Link>
-              );
-            })}
-
-            <div className="pt-4 grid grid-cols-1 gap-2.5">
-              <div className="grid grid-cols-2 gap-2.5">
-                <a
-                  href={`tel:${cleanPhone}`}
-                  className="flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-khair-deepForest bg-khair-warmIvory rounded-xl border border-khair-softBeige"
-                >
-                  <Phone className="w-3.5 h-3.5 text-khair-goldDark" />
-                  <span dir="ltr">{phonePrimary}</span>
-                </a>
-                <a
-                  href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(t.waConsultPrefillMessage)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-khair-deepForest bg-khair-warmIvory rounded-xl border border-khair-softBeige"
-                >
-                  <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                  <span>{t.liveWhatsappHeading}</span>
-                </a>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <a
+                    href={`tel:${cleanPhone}`}
+                    className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-khair-deepForest bg-[#FAF7EF] rounded-full border border-khair-softBeige"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-khair-goldDark" />
+                    <span dir="ltr">{phonePrimary}</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(t.waConsultPrefillMessage)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-khair-deepForest bg-[#FAF7EF] rounded-full border border-khair-softBeige"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                    <span>{t.liveWhatsappHeading}</span>
+                  </a>
+                </div>
               </div>
-              <Link
-                href={`/${locale}/contact#book-appointment`}
-                onClick={closeMobileMenu}
-                className="flex items-center justify-center gap-2 py-3 text-xs font-semibold text-white bg-khair-deepForest rounded-xl"
-              >
-                <span>{t.bookAppointment}</span>
-                <ArrowUpRight className="w-4 h-4 text-khair-goldLight rtl:-scale-x-100" />
-              </Link>
-            </div>
-          </nav>
-        </div>
+            </nav>
+          </div>
+        </>
       )}
     </header>
   );

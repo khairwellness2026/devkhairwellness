@@ -100,22 +100,22 @@ export default async function AboutPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(aboutLd) }}
       />
-      <section className="relative py-20 bg-gradient-to-b from-khair-warmIvory/60 via-white to-white border-b border-khair-softBeige/60">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+      <section className="relative py-12 sm:py-20 bg-gradient-to-b from-khair-warmIvory/60 via-white to-white border-b border-khair-softBeige/60">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3 sm:space-y-4">
           <div className="inline-flex items-center gap-2">
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
-            <span className="text-xs font-bold tracking-widest uppercase text-khair-botanical">
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
+            <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-khair-botanical">
               {t.aboutCentreBadge}
             </span>
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-khair-deepForest">
+          <h1 className="font-serif text-[32px] sm:text-5xl lg:text-6xl font-bold tracking-tight text-khair-deepForest leading-[1.12]">
             {page.title}
           </h1>
 
           {page.subtitle && (
-            <p className="font-serif italic text-lg sm:text-xl text-khair-goldDark">
+            <p className="font-serif italic text-base sm:text-xl text-khair-goldDark">
               {page.subtitle}
             </p>
           )}
@@ -123,8 +123,8 @@ export default async function AboutPage({
       </section>
 
       {(content.story || content.philosophy || page.featured_image) && (
-        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <section className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center">
             <div className="lg:col-span-6 relative">
               {page.featured_image ? (
                 <div className="rounded-3xl overflow-hidden shadow-2xl border border-khair-gold/30 bg-[#FAF7EF] p-2 sm:p-2.5">

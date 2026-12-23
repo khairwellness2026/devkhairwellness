@@ -62,7 +62,7 @@ export default async function GalleryPage({
   });
 
   return (
-    <div className="bg-white py-16 sm:py-20">
+    <div className="bg-white py-10 sm:py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
@@ -71,20 +71,20 @@ export default async function GalleryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(galleryLd) }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
           <div className="inline-flex items-center gap-2">
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
-            <span className="text-xs font-bold tracking-widest uppercase text-khair-botanical">
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
+            <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-khair-botanical">
               {t.visualGlimpseBadge}
             </span>
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-khair-deepForest">
+          <h1 className="font-serif text-[30px] sm:text-5xl font-bold tracking-tight text-khair-deepForest leading-[1.15]">
             {t.centreGalleryHeading}
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+          <p className="text-[13px] sm:text-base text-gray-600 leading-relaxed font-normal">
             {t.galleryIntro}
           </p>
         </div>

@@ -91,7 +91,7 @@ export default async function ContactPage({
   });
 
   return (
-    <div className="bg-white py-16 sm:py-20">
+    <div className="bg-white py-10 sm:py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
@@ -100,17 +100,17 @@ export default async function ContactPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactLd) }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-16">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
           <div className="inline-flex items-center gap-2">
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
-            <span className="text-xs font-bold tracking-widest uppercase text-khair-botanical">
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
+            <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-khair-botanical">
               {t.connectWithUs}
             </span>
-            <span className="w-6 h-[1.5px] bg-khair-gold" />
+            <span className="w-5 sm:w-6 h-[1.5px] bg-khair-gold" />
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-khair-deepForest">
+          <h1 className="font-serif text-[30px] sm:text-5xl font-bold tracking-tight text-khair-deepForest leading-[1.15]">
             {page?.title || t.contactConsultationHeading}
           </h1>
 
@@ -127,8 +127,8 @@ export default async function ContactPage({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-2 sm:space-y-3">
             <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige text-khair-botanical flex items-center justify-center">
               <Phone className="w-5 h-5" strokeWidth={1.6} />
             </div>
@@ -155,11 +155,11 @@ export default async function ContactPage({
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-2 sm:space-y-3">
             <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige flex items-center justify-center">
               <WhatsAppIcon className="w-5 h-5 text-[#25D366]" />
             </div>
-            <h3 className="font-serif text-lg font-bold text-khair-deepForest">
+            <h3 className="font-serif text-base sm:text-lg font-bold text-khair-deepForest">
               {t.whatsappDesk}
             </h3>
             <p className="text-xs text-khair-charcoal/75 leading-relaxed">{t.whatsappDeskDesc}</p>
@@ -175,11 +175,11 @@ export default async function ContactPage({
             </a>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-2 sm:space-y-3">
             <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige text-khair-botanical flex items-center justify-center">
               <Mail className="w-5 h-5" strokeWidth={1.6} />
             </div>
-            <h3 className="font-serif text-lg font-bold text-khair-deepForest">
+            <h3 className="font-serif text-base sm:text-lg font-bold text-khair-deepForest">
               {t.officialEmail}
             </h3>
             <p className="text-xs text-khair-charcoal/75 leading-relaxed">{t.officialEmailDesc}</p>
@@ -188,11 +188,11 @@ export default async function ContactPage({
             </a>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-3">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#FAF7EF] border border-khair-softBeige hover:border-khair-gold/55 transition-colors space-y-2 sm:space-y-3">
             <div className="w-10 h-10 rounded-xl bg-white border border-khair-softBeige text-khair-botanical flex items-center justify-center">
               <Clock className="w-5 h-5" strokeWidth={1.6} />
             </div>
-            <h3 className="font-serif text-lg font-bold text-khair-deepForest">
+            <h3 className="font-serif text-base sm:text-lg font-bold text-khair-deepForest">
               {t.workingHoursTitle}
             </h3>
             <p className="text-xs text-khair-charcoal/75 leading-relaxed">{workingHours}</p>

@@ -60,7 +60,7 @@ export default function LanguageSwitcher({ currentLocale }: { currentLocale: App
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-khair-deepForest bg-khair-warmIvory/80 hover:bg-khair-warmIvory border border-khair-gold/40 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-khair-gold cursor-pointer"
+        className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium text-khair-deepForest bg-khair-warmIvory/80 hover:bg-khair-warmIvory border border-khair-gold/40 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-khair-gold cursor-pointer"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={t.selectLanguage}

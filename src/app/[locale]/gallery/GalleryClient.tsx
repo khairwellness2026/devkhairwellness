@@ -169,13 +169,13 @@ export default function GalleryClient({ locale, categories, images }: GalleryCli
       </div>
 
       {filteredImages.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
           {filteredImages.map((img, idx) => (
             <button
               key={img.id}
               type="button"
               onClick={(e) => openLightbox(idx, e.currentTarget)}
-              className="group relative rounded-3xl overflow-hidden aspect-[4/3] bg-khair-softBeige/30 border border-khair-softBeige shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer text-left rtl:text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-khair-gold"
+              className="group relative rounded-2xl sm:rounded-3xl overflow-hidden aspect-[4/3] bg-khair-softBeige/30 border border-khair-softBeige shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer text-left rtl:text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-khair-gold"
             >
               <img
                 src={img.image_url}
