@@ -785,7 +785,7 @@ INSERT INTO public.site_settings (
     '00000000-0000-0000-0000-000000000001',
     'KHAIR International',
     'Your Journey Back to Wellbeing',
-    'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
+    'Ayurveda, Physiotherapy & Holistic Rehabilitation',
     '+91 89215 46584',
     NULL,
     '+91 89215 46584',
@@ -920,7 +920,7 @@ INSERT INTO public.departments (id, slug, icon, featured_image, sort_order, is_p
 ('30000000-0000-0000-0000-000000000001', 'ayurveda-treatments', 'Leaf', '/images/departments/ayurveda-herbs.jpg', 1, true),
 ('30000000-0000-0000-0000-000000000002', 'physiotherapy-rehabilitation', 'Activity', '/images/departments/physiotherapy.jpg', 2, true),
 ('30000000-0000-0000-0000-000000000003', 'naturopathy-yoga', 'Flower2', '/images/gallery/yoga-meditation.jpg', 3, true),
-('30000000-0000-0000-0000-000000000004', 'speech-therapy', 'Speech', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1798021120/khair/departments/speech-therapy-clinical.jpg', 4, true),
+('30000000-0000-0000-0000-000000000004', 'speech-therapy', 'Speech', 'https://res.cloudinary.com/zj2pjcco/image/upload/v1798293229/khair/departments/speech-therapy-session.jpg', 4, true),
 ('30000000-0000-0000-0000-000000000005', 'advanced-ano-rectal-clinic', 'Stethoscope', '/images/departments/ano-rectal-ot.jpg', 5, true),
 ('30000000-0000-0000-0000-000000000006', 'occupational-therapy', 'HandHelping', '/images/gallery/treatment-room.jpg', 6, true)
 ON CONFLICT (id) DO UPDATE SET slug = EXCLUDED.slug, icon = EXCLUDED.icon, featured_image = EXCLUDED.featured_image, sort_order = EXCLUDED.sort_order;

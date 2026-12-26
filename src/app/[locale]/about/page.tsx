@@ -140,7 +140,7 @@ export default async function AboutPage({
                 <div className="rounded-3xl border border-khair-gold/20 aspect-[16/9] bg-khair-warmIvory/60 flex items-center justify-center p-8 text-center">
                   <div className="space-y-2">
                     <p className="font-serif text-2xl font-bold text-khair-deepForest">{page.title}</p>
-                    <p className="text-xs text-gray-500">{t.heroTrustLine}</p>
+                    <p className="text-xs text-gray-500">{siteName}</p>
                   </div>
                 </div>
               )}

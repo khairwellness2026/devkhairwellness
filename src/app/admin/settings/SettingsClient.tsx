@@ -75,7 +75,7 @@ function buildInitialForm(initialSettings: SiteSettings | null): SettingsFormSta
     id: undefined,
     site_name: 'KHAIR International',
     tagline: 'Your Journey Back to Wellbeing',
-    sub_tagline: 'Kottakkal Heritage Ayurveda and Integrated Rehabilitation',
+    sub_tagline: 'Ayurveda, Physiotherapy & Holistic Rehabilitation',
     phone_primary: '+91 89215 46584',
     phone_secondary: '',
     whatsapp_number: '+91 89215 46584',

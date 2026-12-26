@@ -15,7 +15,6 @@ import {
   Calendar,
   Clock,
   MapPin,
-  Check,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 
@@ -151,17 +150,6 @@ export default async function DepartmentDetailPage({
               {dept.short_description}
             </p>
 
-            <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-khair-warmIvory/85">
-              {[t.evidenceBasedProtocols, t.kottakkalHeritageAyurveda, t.certifiedSpecialists].map(
-                (label, idx) => (
-                  <span key={idx} className="inline-flex items-center gap-2 font-medium">
-                    <span className="w-1.5 h-1.5 rounded-full bg-khair-gold flex-shrink-0" />
-                    <span>{label}</span>
-                  </span>
-                )
-              )}
-            </div>
-
             <div className="pt-3 flex flex-wrap items-center gap-3">
               <a
                 href="#book-consultation"
@@ -198,16 +186,11 @@ export default async function DepartmentDetailPage({
                       className="w-full h-auto object-contain block rounded-xl sm:rounded-2xl"
                     />
                   </div>
-                  <div className="px-3 pt-3 pb-1 flex items-center justify-between text-xs text-gray-500">
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-khair-botanical/10 text-khair-botanical flex items-center justify-center flex-shrink-0">
-                        <DepartmentIcon icon={dept.icon} slug={dept.slug} className="w-4 h-4" />
-                      </div>
-                      <span className="font-semibold text-khair-deepForest">{dept.name}</span>
+                  <div className="px-3 pt-3 pb-1 flex items-center gap-2 text-xs text-gray-500">
+                    <div className="w-6 h-6 rounded-lg bg-khair-botanical/10 text-khair-botanical flex items-center justify-center flex-shrink-0">
+                      <DepartmentIcon icon={dept.icon} slug={dept.slug} className="w-4 h-4" />
                     </div>
-                    <span className="text-[11px] text-khair-goldDark font-medium">
-                      {t.centreOfExcellence}
-                    </span>
+                    <span className="font-semibold text-khair-deepForest">{dept.name}</span>
                   </div>
                 </div>
               </div>
@@ -237,25 +220,6 @@ export default async function DepartmentDetailPage({
                   <p className="whitespace-pre-line leading-7 text-gray-700">{dept.full_description}</p>
                 </div>
               )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                {[
-                  t.evidenceBasedProtocols,
-                  t.kottakkalHeritageAyurveda,
-                  t.certifiedSpecialists,
-                  t.centreOfExcellence,
-                ].map((highlight, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-2.5 text-xs font-semibold text-khair-deepForest"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-khair-botanical/15 text-khair-botanical flex items-center justify-center flex-shrink-0">
-                      <Check className="w-3 h-3 stroke-[2.5]" />
-                    </div>
-                    <span>{highlight}</span>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>

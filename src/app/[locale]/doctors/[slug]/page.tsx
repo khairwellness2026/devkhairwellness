@@ -6,7 +6,7 @@ import { buildPageMetadata, getSiteUrl, serializeJsonLd } from '@/lib/seo/metada
 import { buildBreadcrumbSchema, buildPhysicianSchema } from '@/lib/seo/schema';
 import { getDoctorBySlug, getDepartments, getSiteSettings } from '@/services/contentService';
 import AppointmentForm from '@/components/forms/AppointmentForm';
-import { ArrowLeft, User, GraduationCap, Calendar, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, User, GraduationCap, Calendar } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const revalidate = 60;
@@ -128,25 +128,6 @@ export default async function DoctorProfilePage({
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed font-normal whitespace-pre-line">
                 {doc.biography}
               </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-khair-softBeige shadow-sm space-y-3">
-              <h3 className="font-serif text-lg font-bold text-khair-deepForest">
-                {t.clinicalFocusAreas}
-              </h3>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-gray-700">
-                {[
-                  t.evidenceBasedProtocols,
-                  t.individualizedPlansTitle,
-                  t.kottakkalHeritageAyurveda,
-                  t.certifiedSpecialists,
-                ].map((item, idx) => (
-                  <li key={idx} className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-khair-botanical flex-shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
 

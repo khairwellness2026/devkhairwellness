@@ -179,6 +179,8 @@ test('department detail page omits Treatment Protocols section and next.config.t
 
   assert.ok(!deptPage.includes('id="treatments"'), 'Treatment Protocols section should be removed');
   assert.ok(!deptPage.includes('t.protocolPrefix'), 'Protocol cards should be removed');
+  assert.ok(!deptPage.includes('t.evidenceBasedProtocols'), 'Repetitive Evidence-Based Protocols badge should be removed');
+  assert.ok(!deptPage.includes('t.kottakkalHeritageAyurveda'), 'Repetitive Kottakkal Heritage Ayurveda badge should be removed');
   assert.ok(!deptPage.includes('permanentRedirect'), 'In-page permanentRedirect should be moved to next.config.ts');
   assert.ok(
     nextConfig.includes('/:locale(en|hi|ar)/departments/lifestyle-clinic') &&

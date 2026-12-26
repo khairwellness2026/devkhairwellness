@@ -35,7 +35,7 @@ const DEFAULT_SECTIONS: Record<AppLocale, Array<{ heading: string; text: string 
   en: [
     {
       heading: '1. Overview',
-      text: 'At KHAIR International (Kottakkal Heritage Ayurveda and Integrated Rehabilitation), we hold patient confidentiality and personal privacy in the utmost regard. This Privacy Policy details how we handle information gathered through this website and our clinical consultation enquiry channels.',
+      text: 'At KHAIR International, we hold patient confidentiality and personal privacy in the utmost regard. This Privacy Policy details how we handle information gathered through this website and our clinical consultation enquiry channels.',
     },
     {
       heading: '2. Information Collected',
@@ -53,7 +53,7 @@ const DEFAULT_SECTIONS: Record<AppLocale, Array<{ heading: string; text: string 
   hi: [
     {
       heading: '1. अवलोकन',
-      text: 'खैर इंटरनेशनल (कोट्टाक्कल विरासत आयुर्वेद एवं एकीकृत पुनर्वास) में हम रोगी की गोपनीयता और व्यक्तिगत डेटा की सुरक्षा को सर्वोच्च प्राथमिकता देते हैं। यह नीति बताती है कि वेबसाइट और परामर्श अनुरोधों के माध्यम से प्राप्त जानकारी को कैसे सुरक्षित रखा जाता है।',
+      text: 'खैर इंटरनेशनल में हम रोगी की गोपनीयता और व्यक्तिगत डेटा की सुरक्षा को सर्वोच्च प्राथमिकता देते हैं। यह नीति बताती है कि वेबसाइट और परामर्श अनुरोधों के माध्यम से प्राप्त जानकारी को कैसे सुरक्षित रखा जाता है।',
     },
     {
       heading: '2. एकत्रित जानकारी',
@@ -71,7 +71,7 @@ const DEFAULT_SECTIONS: Record<AppLocale, Array<{ heading: string; text: string 
   ar: [
     {
       heading: '1. نظرة عامة',
-      text: 'في مركز خير الدولي (تراث كوتاكال للأيورفيدا وإعادة التأهيل المتكامل)، نولي سرية المرضى وحماية الخصوصية الشخصية أقصى درجات الأهمية. توضح هذه السياسة كيفية التعامل مع البيانات المقدمة عبر الموقع الإلكتروني.',
+      text: 'في مركز خير الدولي، نولي سرية المرضى وحماية الخصوصية الشخصية أقصى درجات الأهمية. توضح هذه السياسة كيفية التعامل مع البيانات المقدمة عبر الموقع الإلكتروني.',
     },
     {
       heading: '2. المعلومات التي يتم جمعها',

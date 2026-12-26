@@ -113,11 +113,6 @@ export default function HeroSection({ locale, section }: HeroProps) {
               </Link>
             )}
           </div>
-
-          <div className="hidden md:flex items-center gap-2.5 pt-1 text-xs text-khair-deepForest/75 font-medium">
-            <span className="w-5 h-[1px] bg-khair-gold flex-shrink-0" />
-            <span>{t.heroTrustLine}</span>
-          </div>
         </div>
       </div>
     </section>

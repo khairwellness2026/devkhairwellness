@@ -21,25 +21,25 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     clinicalPractice: 'Years Clinical Practice',
     consultationCTA: 'Book a Consultation Today',
     emptyNotice: 'No records published yet. Content can be added through the admin dashboard.',
-    heroTrustLine: 'Kottakkal Heritage Ayurveda • Evidence-Based Modern Rehabilitation',
+    heroTrustLine: 'Ayurveda • Physiotherapy • Holistic Rehabilitation',
     // Brand & Regional Fallbacks
     brandNameFallback: 'KHAIR International',
     brandTaglineFallback: 'Ayurveda • Physiotherapy • Wellbeing',
     brandEmblemAlt: 'KHAIR International Emblem',
     footerSubTaglineFallback:
-      'Kottakkal Heritage Ayurveda and Integrated Rehabilitation — where traditional healing meets modern medical science.',
+      'Ayurveda, physiotherapy and holistic rehabilitation — combining traditional healing with modern clinical care.',
     footerCopyrightFallback: '© 2026 KHAIR Healthcare Centre. All Rights Reserved.',
-    kottakkalKerala: 'Kottakkal, Kerala',
+    kottakkalKerala: 'Kondotty, Kerala',
     defaultAddress: 'Kondotty / Kottakkal, Malappuram, Kerala, India',
     defaultLocationDetails:
       'Close to Calicut International Airport — Accessible by all means of transport with a calm and quiet environment for recovery and rest.',
     defaultWorkingHours:
       'Monday – Saturday: 8:00 AM – 7:00 PM | Sunday: Inpatient & Emergency Care',
     defaultEffectiveDate: 'October 2026',
-    heroFallbackSubtitle: 'KOTTAKKAL HERITAGE AYURVEDA',
+    heroFallbackSubtitle: 'INTEGRATIVE HEALTHCARE',
     heroFallbackTitle: 'Holistic Healing & Complete Wellbeing',
     heroFallbackDesc:
-      'Time-honoured Kottakkal Ayurvedic therapies integrated with modern physiotherapy and neurological rehabilitation.',
+      'Personalized Ayurvedic therapies, modern physiotherapy, and restorative rehabilitation designed for lasting wellbeing.',
     heroImageAlt: 'KHAIR Integrative Healthcare',
     aboutHospitalAlt: 'KHAIR International Hospital',
     deptImageAltTemplate: '{department} — KHAIR Clinical Care',
@@ -112,7 +112,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     clinicalSpecialitiesBadge: 'CLINICAL SPECIALITIES',
     ourClinicalDepartments: 'Our Clinical Departments',
     departmentsIntro:
-      'Integrated healthcare combining time-tested Kottakkal Ayurvedic remedies with evidence-based physical and occupational rehabilitation.',
+      'Specialized clinical departments uniting Ayurvedic medicine, physical rehabilitation, yoga, speech therapy, and holistic care.',
     exploreDepartment: 'Explore Department',
     clinicalSpecialtyBadge: 'CLINICAL SPECIALTY & REHABILITATION',
     evidenceBasedProtocols: 'Evidence-Based Protocols',
@@ -131,7 +131,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     sameDayConfirmDesc:
       'Our patient care coordinator will call to confirm your preferred timing within business hours.',
     directGuidanceTitle: 'Need Direct Clinical Guidance?',
-    directGuidancePrefix: 'Call our Kottakkal intake desk at',
+    directGuidancePrefix: 'Call our patient care desk at',
     comprehensiveWellbeing: 'COMPREHENSIVE WELLBEING',
     relatedDepartments: 'Explore Other Clinical Departments',
     // Doctors Pages
@@ -254,25 +254,25 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     clinicalPractice: 'वर्षों का नैदानिक अनुभव',
     consultationCTA: 'आज ही परामर्श बुक करें',
     emptyNotice: 'अभी तक कोई रिकॉर्ड प्रकाशित नहीं हुआ है। व्यवस्थापक पैनल से सामग्री जोड़ी जा सकती है।',
-    heroTrustLine: 'कोट्टाक्कल विरासत आयुर्वेद • साक्ष्य-आधारित आधुनिक पुनर्वास',
+    heroTrustLine: 'आयुर्वेद • फिजियोथेरेपी • समग्र पुनर्वास',
     // Brand & Regional Fallbacks
     brandNameFallback: 'खैर इंटरनेशनल',
     brandTaglineFallback: 'आयुर्वेद • फिजियोथेरेपी • संपूर्ण कल्याण',
     brandEmblemAlt: 'खैर इंटरनेशनल प्रतीक',
     footerSubTaglineFallback:
-      'कोट्टाक्कल विरासत आयुर्वेद एवं एकीकृत पुनर्वास — जहाँ पारंपरिक उपचार और आधुनिक चिकित्सा विज्ञान का संगम होता है।',
+      'आयुर्वेद, फिजियोथेरेपी और समग्र पुनर्वास — जहाँ पारंपरिक उपचार और आधुनिक चिकित्सा देखभाल का संगम होता है।',
     footerCopyrightFallback: '© 2026 खैर हेल्थकेयर सेंटर। सर्वाधिकार सुरक्षित।',
-    kottakkalKerala: 'कोट्टाक्कल, केरल',
+    kottakkalKerala: 'कोंडोट्टी, केरल',
     defaultAddress: 'कोंडोट्टी / कोट्टाक्कल, मलप्पुरम, केरल, भारत',
     defaultLocationDetails:
       'कालीकट अंतर्राष्ट्रीय हवाई अड्डे के निकट — सभी परिवहन साधनों से सहज पहुंच और स्वास्थ्य लाभ हेतु शांत वातावरण।',
     defaultWorkingHours:
       'सोमवार – शनिवार: सुबह 8:00 – शाम 7:00 | रविवार: आवासीय एवं आपातकालीन देखभाल',
     defaultEffectiveDate: 'अक्टूबर 2026',
-    heroFallbackSubtitle: 'कोट्टाक्कल विरासत आयुर्वेद',
+    heroFallbackSubtitle: 'एकीकृत स्वास्थ्य सेवा',
     heroFallbackTitle: 'समग्र उपचार और संपूर्ण कल्याण',
     heroFallbackDesc:
-      'प्रामाणिक कोट्टाक्कल आयुर्वेदिक चिकित्सा का आधुनिक फिजियोथेरेपी और न्यूरोलॉजिकल पुनर्वास के साथ एकीकृत संयोजन।',
+      'व्यक्तिगत आयुर्वेदिक चिकित्सा, आधुनिक फिजियोथेरेपी और समग्र पुनर्वास के साथ स्थायी स्वास्थ्य लाभ।',
     heroImageAlt: 'खैर एकीकृत स्वास्थ्य देखभाल',
     aboutHospitalAlt: 'खैर इंटरनेशनल अस्पताल',
     deptImageAltTemplate: '{department} — खैर क्लिनिकल देखभाल',
@@ -344,7 +344,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     clinicalSpecialitiesBadge: 'नैदानिक विशेषताएं',
     ourClinicalDepartments: 'हमारे चिकित्सा विभाग',
     departmentsIntro:
-      'प्रामाणिक कोट्टाक्कल आयुर्वेदिक उपचार और साक्ष्य-आधारित शारीरिक एवं ऑक्यूपेशनल पुनर्वास का एकीकृत संयोजन।',
+      'आयुर्वेदिक चिकित्सा, शारीरिक पुनर्वास, योग, स्पीच थेरेपी और समग्र देखभाल के लिए हमारे विशिष्ट चिकित्सा विभाग।',
     exploreDepartment: 'विभाग देखें',
     clinicalSpecialtyBadge: 'विशिष्ट चिकित्सा एवं पुनर्वास',
     evidenceBasedProtocols: 'साक्ष्य-आधारित प्रोटोकॉल',
@@ -362,7 +362,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     sameDayConfirmTitle: 'उसी दिन अपॉइंटमेंट की पुष्टि',
     sameDayConfirmDesc: 'हमारे रोगी समन्वयक कार्य समय के भीतर आपके समय की पुष्टि के लिए कॉल करेंगे।',
     directGuidanceTitle: 'सीधे चिकित्सा मार्गदर्शन चाहिए?',
-    directGuidancePrefix: 'हमारे कोट्टाक्कल हेल्पडेस्क पर कॉल करें:',
+    directGuidancePrefix: 'हमारे रोगी देखभाल डेस्क पर कॉल करें:',
     comprehensiveWellbeing: 'संपूर्ण कल्याण',
     relatedDepartments: 'अन्य संबंधित विभाग देखें',
     clinicalTeamBadge: 'चिकित्सा टीम',
@@ -479,25 +479,25 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     clinicalPractice: 'سنوات من الممارسة السريرية',
     consultationCTA: 'احجز استشارتك الطبية اليوم',
     emptyNotice: 'لا توجد بيانات منشورة حالياً. يمكن لإدارة الموقع إضافة المحتوى عبر لوحة التحكم.',
-    heroTrustLine: 'تراث كوتاكال للأيورفيدا • إعادة التأهيل الطبي الحديث القائم على الأدلة',
+    heroTrustLine: 'الأيورفيدا • العلاج الطبيعي • إعادة التأهيل الشامل',
     // Brand & Regional Fallbacks
     brandNameFallback: 'مركز خير الدولي',
     brandTaglineFallback: 'الأيورفيدا • العلاج الطبيعي • العافية',
     brandEmblemAlt: 'شعار مركز خير الدولي',
     footerSubTaglineFallback:
-      'تراث كوتاكال للأيورفيدا وإعادة التأهيل المتكامل — حيث يلتقي الشفاء الأصيل بالعلم الطبي الحديث.',
+      'الأيورفيدا والعلاج الطبيعي وإعادة التأهيل الشامل — حيث يلتقي العلاج التقليدي بالرعاية السريرية الحديثة.',
     footerCopyrightFallback: '© 2026 مركز خير للرعاية الصحية. جميع الحقوق محفوظة.',
-    kottakkalKerala: 'كوتاكال، كيرالا',
+    kottakkalKerala: 'كوندوتي، كيرالا',
     defaultAddress: 'كوندوتي / كوتاكال، مالابورام، كيرالا، الهند',
     defaultLocationDetails:
       'بالقرب من مطار كاليكوت الدولي — يسهل الوصول إليه بجميع وسائل النقل في بيئة هادئة ومريحة للتعافي والراحة.',
     defaultWorkingHours:
       'الإثنين – السبت: 8:00 صباحاً – 7:00 مساءً | الأحد: الرعاية الداخلية والطوارئ',
     defaultEffectiveDate: 'أكتوبر 2026',
-    heroFallbackSubtitle: 'تراث كوتاكال للأيورفيدا',
+    heroFallbackSubtitle: 'الرعاية الصحية التكاملية',
     heroFallbackTitle: 'رعاية استشفائية شاملة وعافية متكاملة',
     heroFallbackDesc:
-      'علاجات أيورفيدا كوتاكال الأصيلة المتكاملة مع العلاج الطبيعي الحديث وبرامج التأهيل العصبي.',
+      'علاجات أيورفيدا مخصصة وعلاج طبيعي حديث وبرامج إعادة تأهيل مصممة لتعافٍ دائم وعافية شاملة.',
     heroImageAlt: 'الرعاية الصحية المتكاملة في مركز خير',
     aboutHospitalAlt: 'مستشفى مركز خير الدولي',
     deptImageAltTemplate: '{department} — الرعاية السريرية في مركز خير',
@@ -568,7 +568,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     clinicalSpecialitiesBadge: 'التخصصات السريرية',
     ourClinicalDepartments: 'أقسامنا الطبية المتخصصة',
     departmentsIntro:
-      'رعاية صحية تكاملية تجمع بين أصالة طب أيورفيدا كوتاكال وأحدث بروتوكولات العلاج الطبيعي والوظيفي.',
+      'أقسام سريرية متخصصة تجمع بين طب الأيورفيدا والعلاج الطبيعي واليوغا وعلاج النطق والرعاية الشاملة.',
     exploreDepartment: 'استكشف القسم',
     clinicalSpecialtyBadge: 'تخصص طبي وإعادة تأهيل',
     evidenceBasedProtocols: 'بروتوكولات علمية معتمدة',
@@ -586,7 +586,7 @@ export const UI_TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
     sameDayConfirmTitle: 'تأكيد الموعد في نفس اليوم',
     sameDayConfirmDesc: 'سيتصل بك منسق رعاية المرضى لتأكيد الموعد المناسب خلال ساعات العمل.',
     directGuidanceTitle: 'هل تحتاج إلى توجيه طبي مباشر؟',
-    directGuidancePrefix: 'اتصل بمكتب الاستقبال في كوتاكال على',
+    directGuidancePrefix: 'اتصل بمكتب رعاية المرضى على',
     comprehensiveWellbeing: 'عافية متكاملة',
     relatedDepartments: 'أقسام طبية أخرى',
     clinicalTeamBadge: 'الفريق الطبي',
