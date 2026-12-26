@@ -93,7 +93,7 @@ export default async function DoctorsPage({
         </div>
 
         {doctors.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${doctors.length === 4 ? '' : 'lg:grid-cols-3'} gap-5 sm:gap-7`}>
             {doctors.map((doc) => (
               <div
                 key={doc.id}
@@ -125,15 +125,17 @@ export default async function DoctorsPage({
 
                   <div className="space-y-2 mb-4 text-xs text-gray-600">
                     <div className="flex items-center gap-2">
-                      <GraduationCap className="w-4 h-4 text-gray-400" />
+                      <GraduationCap className="w-4 h-4 text-gray-400 flex-shrink-0" />
                       <span>{doc.qualifications}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-gray-400" />
-                      <span>
-                        {doc.experience_years}+ {t.clinicalPractice}
-                      </span>
-                    </div>
+                    {doc.experience_years > 0 && (
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <span>
+                          {doc.experience_years}+ {t.clinicalPractice}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <p className="text-xs text-gray-600 leading-relaxed line-clamp-3 mb-6">

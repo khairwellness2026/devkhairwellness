@@ -79,7 +79,7 @@ function buildInitialForm(initialSettings: SiteSettings | null): SettingsFormSta
     phone_primary: '+91 89215 46584',
     phone_secondary: '',
     whatsapp_number: '+91 89215 46584',
-    email: 'info@khair.in',
+    email: 'info@khairhealthcare.in',
     address_line: 'Kondotty / Kottakkal, Malappuram, Kerala, India',
     location_details: 'Close to Calicut International Airport',
     google_maps_url: 'https://maps.google.com/?q=Kottakkal+Malappuram+Kerala',

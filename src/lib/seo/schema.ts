@@ -38,7 +38,7 @@ export function buildClinicSchema(params: {
   const { locale, settings, socialLinks = [], imageUrl, pageUrl, descriptionOverride } = params;
   const siteUrl = getSiteUrl();
   const phone = settings?.phone_primary || '+91 89215 46584';
-  const email = settings?.email || 'info@khair.in';
+  const email = settings?.email || 'info@khairhealthcare.in';
   const siteName = settings?.site_name || 'KHAIR International';
   const sameAs = socialLinks
     .filter((s) => s.is_active !== false)

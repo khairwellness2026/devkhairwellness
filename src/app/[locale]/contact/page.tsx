@@ -64,7 +64,7 @@ export default async function ContactPage({
   const phoneSecondary = settings?.phone_secondary?.trim() || '';
   const whatsappNumber = settings?.whatsapp_number || '+91 89215 46584';
   const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
-  const email = settings?.email || 'info@khair.in';
+  const email = settings?.email || 'info@khairhealthcare.in';
   const address = settings?.address_line || t.defaultAddress;
   const locationDetails = settings?.location_details || t.defaultLocationDetails;
   const workingHours = page?.content?.working_hours || t.defaultWorkingHours;

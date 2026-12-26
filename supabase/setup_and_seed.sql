@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
     phone_primary TEXT NOT NULL DEFAULT '+91 89215 46584',
     phone_secondary TEXT DEFAULT NULL,
     whatsapp_number TEXT NOT NULL DEFAULT '+91 89215 46584',
-    email TEXT NOT NULL DEFAULT 'info@khair.in',
+    email TEXT NOT NULL DEFAULT 'info@khairhealthcare.in',
     address_line TEXT NOT NULL DEFAULT 'Kondotty / Kottakkal, Malappuram, Kerala, India',
     location_details TEXT DEFAULT 'Close to Calicut International Airport',
     google_maps_url TEXT DEFAULT 'https://maps.google.com/?q=Kottakkal+Malappuram+Kerala',
@@ -789,7 +789,7 @@ INSERT INTO public.site_settings (
     '+91 89215 46584',
     NULL,
     '+91 89215 46584',
-    'info@khair.in',
+    'info@khairhealthcare.in',
     'Kondotty / Kottakkal, Malappuram, Kerala, India',
     'Close to Calicut International Airport — Accessible by all means of transport with a calm and quiet environment for recovery and rest.',
     'https://maps.google.com/?q=Kottakkal+Malappuram+Kerala',
@@ -970,26 +970,31 @@ INSERT INTO public.department_translations (department_id, locale, name, short_d
 ('30000000-0000-0000-0000-000000000006', 'ar', 'العلاج الوظيفي', 'تمكين المرضى من استعادة استقلاليتهم في الأنشطة اليومية والعمل.', 'جلسات علاجية مركزة لمساعدة المرضى بعد السكتات الدماغية أو الإصابات على إتقان مهارات الحياة اليومية وتنسيق حركة اليدين والعودة لممارسة الحياة باستقلالية.', '["تدريب مهارات الحياة اليومية المستقلة", "إعادة تأهيل حركة اليد والمهارات الدقيقة", "علاج التكامل الحسي", "مواءمة بيئة العمل والمنزل", "إعادة التأهيل المعرفي والإدراكي"]'::jsonb, 'العلاج الوظيفي | مركز خير الدولي', 'جلسات علاج وظيفي لاستعادة الاستقلالية في الحياة اليومية.')
 ON CONFLICT (department_id, locale) DO UPDATE SET name = EXCLUDED.name, short_description = EXCLUDED.short_description, full_description = EXCLUDED.full_description, treatments = EXCLUDED.treatments, meta_title = EXCLUDED.meta_title, meta_description = EXCLUDED.meta_description;
 
--- 6. DOCTORS & TRANSLATIONS (From Approved Mockup)
+-- 6. DOCTORS & TRANSLATIONS (Official KHAIR Clinical Team)
 INSERT INTO public.doctors (id, slug, photo_url, experience_years, department_id, sort_order, is_published) VALUES
-('40000000-0000-0000-0000-000000000001', 'dr-ahmed-k', '/images/branding/khair-emblem.png', 10, '30000000-0000-0000-0000-000000000001', 1, true),
-('40000000-0000-0000-0000-000000000002', 'dr-nisha-p', '/images/branding/khair-emblem.png', 8, '30000000-0000-0000-0000-000000000002', 2, true),
-('40000000-0000-0000-0000-000000000003', 'dr-farhan-m', '/images/branding/khair-emblem.png', 12, '30000000-0000-0000-0000-000000000002', 3, true)
-ON CONFLICT (id) DO UPDATE SET slug = EXCLUDED.slug, experience_years = EXCLUDED.experience_years, sort_order = EXCLUDED.sort_order;
+('40000000-0000-0000-0000-000000000001', 'dr-abdul-haseeb', NULL, 10, '30000000-0000-0000-0000-000000000002', 1, true),
+('40000000-0000-0000-0000-000000000002', 'dr-anjali-tc', NULL, 8, '30000000-0000-0000-0000-000000000001', 2, true),
+('40000000-0000-0000-0000-000000000003', 'dr-shabana-tc', NULL, 0, '30000000-0000-0000-0000-000000000001', 3, true),
+('40000000-0000-0000-0000-000000000004', 'dr-vaisakh-r', NULL, 3, '30000000-0000-0000-0000-000000000003', 4, true)
+ON CONFLICT (id) DO UPDATE SET slug = EXCLUDED.slug, experience_years = EXCLUDED.experience_years, department_id = EXCLUDED.department_id, sort_order = EXCLUDED.sort_order;
 
 -- Doctor Translations
 INSERT INTO public.doctor_translations (doctor_id, locale, name, specialization, qualifications, biography) VALUES
-('40000000-0000-0000-0000-000000000001', 'en', 'Dr. Ahmed K.', 'Ayurveda Specialist', 'BAMS, MD (Ayurveda)', 'Senior Ayurveda Physician with over a decade of clinical excellence in classical panchakarma therapies, neuro-muscular conditions, and customized herbal rehabilitative programmes rooted in authentic Kottakkal tradition.'),
-('40000000-0000-0000-0000-000000000001', 'hi', 'डॉ. अहमद के.', 'आयुर्वेद विशेषज्ञ', 'BAMS, MD (आयुर्वेद)', 'कोट्टाक्कल परंपरा के अनुसार शास्त्रीय पंचकर्म और न्यूरो-मस्कुलर विकारों के उपचार में 10 से अधिक वर्षों का नैदानिक अनुभव।'),
-('40000000-0000-0000-0000-000000000001', 'ar', 'د. أحمد ك.', 'أخصائي طب الأيورفيدا', 'BAMS, MD (Ayurveda)', 'طبيب أيورفيدا أول يتمتع بخبرة تزيد عن 10 سنوات في العلاجات الكلاسيكية وبرامج إعادة التأهيل بالأعشاب المتجذرة في تراث كوتاكال الأصيل.'),
+('40000000-0000-0000-0000-000000000001', 'en', 'Dr. Abdul Haseeb', 'Chief Consultant — Integrated Rehabilitation', 'BAMS', E'Chief Consultant with 10 years of specialized experience in integrated rehabilitation.\n\n• Chief Consultant — Al Afdal Physiotherapy and Alternative Medical Center, Barka, Oman\n• Former Assistant Physician — Garden International Hospital, Kottakkal (formerly Ayurgarden International Hospital)\n• Former RMO — Dr. P. Alikkutty''s Hospital, Kottakkal\n\nHis extensive decade-long clinical practice is primarily focused on treating patients from GCC countries, providing KHAIR with deep, practical expertise in managing Gulf-region and international patients.'),
+('40000000-0000-0000-0000-000000000001', 'hi', 'डॉ. अब्दुल हसीब', 'मुख्य सलाहकार — एकीकृत पुनर्वास', 'BAMS', E'एकीकृत पुनर्वास (इंटीग्रेटेड रिहैबिलिटेशन) में 10 वर्षों के विशिष्ट अनुभव के साथ मुख्य सलाहकार।\n\n• मुख्य सलाहकार — अल अफदल फिजियोथेरेपी एंड अल्टरनेटिव मेडिकल सेंटर, बरका, ओमान\n• पूर्व सहायक चिकित्सक — गार्डन इंटरनेशनल हॉस्पिटल, कोट्टाक्कल (पूर्व में आयुरगार्डन इंटरनेशनल हॉस्पिटल)\n• पूर्व RMO — डॉ. पी. अलिकुट्टी अस्पताल, कोट्टाक्कल\n\nउनका एक दशक लंबा नैदानिक अभ्यास मुख्य रूप से खाड़ी (GCC) देशों के रोगियों के उपचार पर केंद्रित रहा है, जो खैर इंटरनेशनल को अंतर्राष्ट्रीय एवं खाड़ी क्षेत्र के मरीजों की देखभाल में गहन व्यावहारिक विशेषज्ञता प्रदान करता है।'),
+('40000000-0000-0000-0000-000000000001', 'ar', 'د. عبد الحسيب', 'كبير الاستشاريين — إعادة التأهيل المتكامل', 'BAMS', E'كبير الاستشاريين بخبرة متخصصة تمتد لعشر سنوات في مجال إعادة التأهيل الطبي المتكامل.\n\n• كبير الاستشاريين — مركز الأفضل للعلاج الطبيعي والطب البديل في بركاء، سلطنة عُمان\n• طبيب مساعد سابقاً — مستشفى غاردن الدولي، كوتاكال (المعروف سابقاً بمستشفى أيورغاردن الدولي)\n• طبيب مقيم سابقاً (RMO) — مستشفى د. ب. أليكوتي، كوتاكال\n\nتركّزت ممارسته السريرية على مدى عقد كامل في علاج مرضى دول مجلس التعاون الخليجي، مما يمنح مركز خير الدولي خبرة عملية عميقة في رعاية مرضى منطقة الخليج والمرضى الدوليين.'),
 
-('40000000-0000-0000-0000-000000000002', 'en', 'Dr. Nisha P.', 'Physiotherapy Consultant', 'BPT, MPT (Neurology)', 'Specialised consultant in neuro-rehabilitation, stroke recovery, and vestibular retraining, with extensive experience tailoring physical therapies for holistic patient mobility.'),
-('40000000-0000-0000-0000-000000000002', 'hi', 'डॉ. निशा पी.', 'फिजियोथेरेपी सलाहकार', 'BPT, MPT (न्यूरोलॉजी)', 'न्यूरो-पुनर्वास, स्ट्रोक रिकवरी और मोबिलिटी थेरेपी में 8 से अधिक वर्षों का विशेषज्ञ अनुभव।'),
-('40000000-0000-0000-0000-000000000002', 'ar', 'د. نيشا ب.', 'استشارية العلاج الطبيعي', 'BPT, MPT (Neurology)', 'استشارية متخصصة في إعادة التأهيل العصبي وعلاج حالات الجلطات واستعادة التوازن الوظيفي والحركي.'),
+('40000000-0000-0000-0000-000000000002', 'en', 'Dr. Anjali T.C.', 'Ayurveda & Pediatric Specialist (Kaumarabhritya)', 'BAMS, MD (Ayurveda)', E'Dr. Anjali T.C. is a graduate of the prestigious VPSV Ayurveda College, Kottakkal. She specialized in Kaumarabhritya (Pediatrics) with three years of postgraduate training at Government Ayurveda College, Thiruvananthapuram.\n\nHer professional experience includes roles as a Specialist Medical Officer in government hospitals in Malappuram and Kasaragod, and a two-year tenure as an Assistant Professor at Government Ayurveda College, Pariyaram, Kannur. She possesses approximately eight years of combined experience in clinical service, medical education, and specialized pediatric care.'),
+('40000000-0000-0000-0000-000000000002', 'hi', 'डॉ. अंजलि टी.सी.', 'आयुर्वेद एवं बाल रोग विशेषज्ञ (कौमारभृत्य)', 'BAMS, MD (आयुर्वेद)', E'डॉ. अंजलि टी.सी. प्रतिष्ठित VPSV आयुर्वेद कॉलेज, कोट्टाक्कल की स्नातक हैं और उन्होंने गवर्नमेंट आयुर्वेद कॉलेज, तिरुवनंतपुरम से कौमारभृत्य (बाल रोग चिकित्सा) में तीन वर्षीय स्नातकोत्तर (MD) प्रशिक्षण प्राप्त किया है।\n\nउनके व्यावसायिक अनुभव में मलप्पुरम और कासरगोड के सरकारी अस्पतालों में विशेषज्ञ चिकित्सा अधिकारी के रूप में सेवाएं तथा गवर्नमेंट आयुर्वेद कॉलेज, परियारम (कन्नूर) में सहायक प्रोफेसर के रूप में दो वर्षों का कार्यकाल शामिल है। उनके पास नैदानिक सेवा, चिकित्सा शिक्षा और विशिष्ट बाल रोग देखभाल में लगभग आठ वर्षों का संयुक्त अनुभव है।'),
+('40000000-0000-0000-0000-000000000002', 'ar', 'د. أنجالي تي. سي.', 'أخصائية الأيورفيدا وطب الأطفال (كومارابهريتيا)', 'BAMS, MD (Ayurveda)', E'الدكتورة أنجالي تي. سي. خريجة كلية VPSV المرموقة للأيورفيدا في كوتاكال، وتخصصت في طب الأطفال الأيورفيدي (كومارابهريتيا) مع ثلاث سنوات من التدريب التخصصي العالي في كلية الأيورفيدا الحكومية في ثيروفانانثابورام.\n\nتشمل خبرتها المهنية العمل كطبيبة أخصائية في المستشفيات الحكومية في مالابورام وكاسارغود، بالإضافة إلى عملها لمدة عامين كأستاذة مساعدة في كلية الأيورفيدا الحكومية في بارييارام، كانور. تمتلك نحو ثماني سنوات من الخبرة المشتركة في الخدمة السريرية والتعليم الطبي ورعاية الأطفال التخصصية.'),
 
-('40000000-0000-0000-0000-000000000003', 'en', 'Dr. Farhan M.', 'Rehabilitation Specialist', 'MD (PMR)', 'Physical Medicine and Rehabilitation specialist leading multi-disciplinary rehabilitation teams for stroke management, post-operative care, and functional recovery.'),
-('40000000-0000-0000-0000-000000000003', 'hi', 'डॉ. फरहान एम.', 'पुनर्वास विशेषज्ञ', 'MD (PMR)', 'स्ट्रोक प्रबंधन और जटिल शल्य-चिकित्सा पश्चात पुनर्वास में 12 से अधिक वर्षों का प्रतिष्ठित अनुभव।'),
-('40000000-0000-0000-0000-000000000003', 'ar', 'د. فرحان م.', 'أخصائي الطب الطبيعي وإعادة التأهيل', 'MD (PMR)', 'أخصائي طب طبيعي وتأهيل يتمتع بخبرة تزيد عن 12 عاماً في قيادة برامج التعافي الحركي الشامل وإدارة حالات السكتة الدماغية.')
+('40000000-0000-0000-0000-000000000003', 'en', 'Dr. Shabana T.C.', 'Clinical Ayurveda & Aesthetic Medicine', 'BAMS, Diploma in Cosmetology', E'Dr. Shabana T.C. holds a BAMS degree and a Diploma in Cosmetology. She gained valuable international experience working as an Administrator at Maurya Ayurveda and Physiotherapy in Barka, Oman.\n\nHer background provides expertise in both clinical Ayurveda and aesthetic services. She possesses basic Arabic communication skills, supporting warm and effective engagement with Gulf-region patients.'),
+('40000000-0000-0000-0000-000000000003', 'hi', 'डॉ. शबाना टी.सी.', 'नैदानिक आयुर्वेद एवं कॉस्मेटोलॉजी विशेषज्ञ', 'BAMS, डिप्लोमा इन कॉस्मेटोलॉजी', E'डॉ. शबाना टी.सी. ने BAMS की डिग्री और कॉस्मेटोलॉजी में डिप्लोमा प्राप्त किया है। उन्होंने बरका, ओमान में मौर्य आयुर्वेद एंड फिजियोथेरेपी में प्रशासक (एडमिनिस्ट्रेटर) के रूप में बहुमूल्य अंतर्राष्ट्रीय अनुभव अर्जित किया है।\n\nउनकी पृष्ठभूमि नैदानिक आयुर्वेद और सौंदर्यपरक (एस्थेटिक) चिकित्सा दोनों में विशेषज्ञता प्रदान करती है। वे बुनियादी अरबी भाषा में संवाद करने में सक्षम हैं, जिससे खाड़ी क्षेत्र के रोगियों के साथ सहज संपर्क स्थापित करने में मदद मिलती है।'),
+('40000000-0000-0000-0000-000000000003', 'ar', 'د. شبانة تي. سي.', 'الأيورفيدا السريرية والطب التجميلي', 'BAMS، دبلوم في التجميل الطبي', E'تحمل الدكتورة شبانة تي. سي. درجة البكالوريوس في طب الأيورفيدا (BAMS) ودبلوماً في التجميل الطبي (Cosmetology). اكتسبت خبرة دولية قيّمة من خلال عملها كمديرة إدارية في مركز موريا للأيورفيدا والعلاج الطبيعي في بركاء، سلطنة عُمان.\n\nتجمع خلفيتها المهنية بين الخبرة في الأيورفيدا السريرية والخدمات التجميلية، كما تمتلك مهارات تواصل أساسية باللغة العربية مما يدعم التواصل السلس والدافئ مع مرضى دول الخليج.'),
+
+('40000000-0000-0000-0000-000000000004', 'en', 'Dr. Vaisakh R.', 'Swasthavritta, Yoga & Preventive Medicine', 'BAMS, MD (Ayurveda)', E'Dr. Vaisakh R. holds BAMS and MD (Ayurveda) degrees and serves as an Assistant Professor in Swasthavritta and Yoga. He specialized in Preventive and Community Medicine at Guru Gorakhnath Institute of Medical Sciences in Uttar Pradesh.\n\nHe brings three years of academic and clinical experience to the team. His expertise strengthens KHAIR''s focus on holistic wellness, therapeutic yoga, and preventive healthcare programs.'),
+('40000000-0000-0000-0000-000000000004', 'hi', 'डॉ. वैशाख आर.', 'स्वस्थवृत्त, योग एवं निवारक चिकित्सा विशेषज्ञ', 'BAMS, MD (आयुर्वेद)', E'डॉ. वैशाख आर. के पास BAMS और MD (आयुर्वेद) की डिग्री है और वे स्वस्थवृत्त एवं योग विभाग में सहायक प्रोफेसर के रूप में कार्यरत हैं। उन्होंने उत्तर प्रदेश स्थित गुरु गोरखनाथ इंस्टीट्यूट ऑफ मेडिकल साइंसेज से निवारक एवं सामुदायिक चिकित्सा (Preventive and Community Medicine) में विशेषज्ञता प्राप्त की है।\n\nवे टीम में तीन वर्षों का शैक्षणिक और नैदानिक अनुभव लेकर आए हैं, जो समग्र कल्याण, चिकित्सीय योग और निवारक स्वास्थ्य कार्यक्रमों पर खैर के विशेष ध्यान को और मजबूत करता है।'),
+('40000000-0000-0000-0000-000000000004', 'ar', 'د. فيساخ آر.', 'الطب الوقائي واليوغا العلاجية (سواستافريتا)', 'BAMS, MD (Ayurveda)', E'يحمل الدكتور فيساخ آر. درجتي البكالوريوس والماجستير في طب الأيورفيدا (BAMS, MD)، ويعمل أستاذاً مساعداً في تخصص الطب الوقائي واليوغا (سواستافريتا). تخصص في الطب الوقائي وطب المجتمع في معهد غورو غوراخناث للعلوم الطبية في ولاية أوتار براديش.\n\nيجلب معه ثلاث سنوات من الخبرة الأكاديمية والسريرية للفريق، مما يعزز تركيز مركز خير الدولي على برامج العافية الشاملة واليوغا العلاجية والرعاية الصحية الوقائية.')
 ON CONFLICT (doctor_id, locale) DO UPDATE SET name = EXCLUDED.name, specialization = EXCLUDED.specialization, qualifications = EXCLUDED.qualifications, biography = EXCLUDED.biography;
 
 -- 7. GALLERY CATEGORIES & TRANSLATIONS
@@ -1214,7 +1219,7 @@ In accordance with the Digital Personal Data Protection Act, 2023 (India), you h
 
 If you have questions about this Privacy Policy, wish to exercise your data rights, or need assistance with a privacy concern, please contact us:
 
-- Email: info@khair.in
+- Email: info@khairhealthcare.in
 - Phone & WhatsApp: +91 89215 46584
 - Address: KHAIR International, Kondotty / Kottakkal, Malappuram, Kerala, India$pp_en$
 ), 'Privacy Policy | KHAIR International', 'Read how KHAIR International protects patient privacy, consultation data, and personal rights under India DPDP Act 2023.'),
@@ -1273,7 +1278,7 @@ If you have questions about this Privacy Policy, wish to exercise your data righ
 
 यदि इस गोपनीयता नीति के बारे में आपका कोई प्रश्न है या आप अपने डेटा अधिकारों का उपयोग करना चाहते हैं, तो हमसे संपर्क करें:
 
-- ईमेल: info@khair.in
+- ईमेल: info@khairhealthcare.in
 - फोन एवं व्हाट्सएप: +91 89215 46584
 - पता: खैर इंटरनेशनल, कोंडोट्टी / कोट्टाक्कल, मलप्पुरम, केरल, भारत$pp_hi$
 ), 'गोपनीयता नीति | खैर इंटरनेशनल', 'जानें कि खैर इंटरनेशनल भारत के DPDP अधिनियम 2023 के तहत रोगी की गोपनीयता और परामर्श डेटा की सुरक्षा कैसे करता है।'),
@@ -1332,7 +1337,7 @@ If you have questions about this Privacy Policy, wish to exercise your data righ
 
 إذا كانت لديك أي أسئلة حول سياسة الخصوصية هذه أو رغبت في ممارسة حقوق بياناتك، يرجى التواصل معنا عبر:
 
-- البريد الإلكتروني: info@khair.in
+- البريد الإلكتروني: info@khairhealthcare.in
 - الهاتف والواتساب: +91 89215 46584
 - العنوان: مركز خير الدولي، كوندوتي / كوتاكال، مالابورام، كيرلا، الهند$pp_ar$
 ), 'سياسة الخصوصية | مركز خير الدولي', 'تعرّف على كيفية حماية مركز خير الدولي لسرية المرضى وبيانات الاستشارات وحقوق البيانات بموجب قانون DPDP الهندي 2023.')
@@ -1391,7 +1396,7 @@ These Terms of Service and any dispute arising out of or relating to your use of
 
 For questions regarding these Terms of Service or our patient services, please contact KHAIR International:
 
-- Email: info@khair.in
+- Email: info@khairhealthcare.in
 - Phone & WhatsApp: +91 89215 46584
 - Address: KHAIR International, Kondotty / Kottakkal, Malappuram, Kerala, India$tos_en$
 ), 'Terms of Service | KHAIR International', 'Review the Terms of Service, medical disclaimer, appointment policy, and legal governance for KHAIR International, Kerala, India.'),
@@ -1447,7 +1452,7 @@ For questions regarding these Terms of Service or our patient services, please c
 
 इन सेवा की शर्तों या हमारी रोगी सेवाओं से संबंधित किसी भी प्रश्न के लिए कृपया संपर्क करें:
 
-- ईमेल: info@khair.in
+- ईमेल: info@khairhealthcare.in
 - फोन एवं व्हाट्सएप: +91 89215 46584
 - पता: खैर इंटरनेशनल, कोंडोट्टी / कोट्टाक्कल, मलप्पुरम, केरल, भारत$tos_hi$
 ), 'सेवा की शर्तें | खैर इंटरनेशनल', 'खैर इंटरनेशनल, केरल (भारत) की सेवा की शर्तें, चिकित्सा अस्वीकरण, अपॉइंटमेंट नियम और कानूनी अधिकार क्षेत्र पढ़ें।'),
@@ -1503,7 +1508,7 @@ For questions regarding these Terms of Service or our patient services, please c
 
 لأي استفسار حول شروط الخدمة هذه أو خدمات المرضى، يرجى التواصل مع مركز خير الدولي:
 
-- البريد الإلكتروني: info@khair.in
+- البريد الإلكتروني: info@khairhealthcare.in
 - الهاتف والواتساب: +91 89215 46584
 - العنوان: مركز خير الدولي، كوندوتي / كوتاكال، مالابورام، كيرلا، الهند$tos_ar$
 ), 'شروط الخدمة | مركز خير الدولي', 'اطلع على شروط الخدمة وإخلاء المسؤولية الطبية وسياسة المواعيد والقانون المنظم لمركز خير الدولي في كيرلا، الهند.')

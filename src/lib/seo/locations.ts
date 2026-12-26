@@ -617,7 +617,7 @@ export const LOCATION_PAGES: Record<LocationSlug, LocationPageConfig> = {
           {
             question: 'Can doctors review my medical reports before I plan a residential stay?',
             answer:
-              'Yes. Share your medical reports via WhatsApp at +91 89215 46584 or email info@khair.in for a pre-arrival clinical review and recommended stay duration.',
+              'Yes. Share your medical reports via WhatsApp at +91 89215 46584 or email info@khairhealthcare.in for a pre-arrival clinical review and recommended stay duration.',
           },
         ],
         waPrefill:
@@ -688,7 +688,7 @@ export const LOCATION_PAGES: Record<LocationSlug, LocationPageConfig> = {
           {
             question: 'क्या यात्रा से पहले डॉक्टर मेरी मेडिकल रिपोर्ट देख सकते हैं?',
             answer:
-              'हाँ, आप +91 89215 46584 पर व्हाट्सएप या info@khair.in पर रिपोर्ट भेजकर पूर्व-मूल्यांकन प्राप्त कर सकते हैं।',
+              'हाँ, आप +91 89215 46584 पर व्हाट्सएप या info@khairhealthcare.in पर रिपोर्ट भेजकर पूर्व-मूल्यांकन प्राप्त कर सकते हैं।',
           },
           {
             question: 'आवासीय पंचकर्म कितने दिनों का होता है?',
@@ -1152,7 +1152,7 @@ export function getHomepageFaqs(locale: AppLocale): FaqItem[] {
         {
           question: 'How do I book an appointment or enquire on WhatsApp?',
           answer:
-            'Call or message our official office desk on WhatsApp at +91 89215 46584, email info@khair.in, or book online through our consultation form.',
+            'Call or message our official office desk on WhatsApp at +91 89215 46584, email info@khairhealthcare.in, or book online through our consultation form.',
         },
       ];
   }

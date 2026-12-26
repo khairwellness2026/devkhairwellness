@@ -14,7 +14,8 @@ interface DoctorsSectionProps {
 export default function DoctorsSection({ locale, doctors, section }: DoctorsSectionProps) {
   if (section && !section.is_visible) return null;
   const t = getUITranslations(locale);
-  const displayDoctors = doctors.slice(0, 3);
+  const displayDoctors = doctors.slice(0, 4);
+  const desktopGridCols = displayDoctors.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3';
 
   const badge = section?.subtitle || t.ourDoctorsBadge;
   const heading = section?.title || t.meetOurExperts;
@@ -58,45 +59,59 @@ export default function DoctorsSection({ locale, doctors, section }: DoctorsSect
         </div>
 
         {displayDoctors.length > 0 ? (
-          <div className="flex md:grid md:grid-cols-3 gap-3.5 sm:gap-6 overflow-x-auto md:overflow-visible pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 snap-x snap-mandatory scrollbar-none">
+          <div className={`flex md:grid ${desktopGridCols} gap-3.5 sm:gap-6 overflow-x-auto md:overflow-visible pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 snap-x snap-mandatory scrollbar-none`}>
             {displayDoctors.map((doc) => (
               <Link
                 key={doc.id}
                 href={`/${locale}/doctors/${doc.slug}`}
-                className="group w-[82vw] max-w-[310px] md:w-auto flex-shrink-0 snap-start bg-[#FAF7EF]/70 hover:bg-white rounded-2xl p-5 sm:p-7 border border-khair-softBeige hover:border-khair-gold/60 hover:shadow-[0_12px_32px_-12px_rgba(7,61,44,0.1)] transition-all duration-300 flex flex-col justify-between space-y-5 sm:space-y-6 active:scale-[0.99]"
+                className="group w-[84vw] max-w-[330px] md:w-auto md:max-w-none flex-shrink-0 snap-start bg-[#FAF7EF]/70 hover:bg-white rounded-2xl p-5 sm:p-7 border border-khair-softBeige hover:border-khair-gold/60 hover:shadow-[0_12px_32px_-12px_rgba(7,61,44,0.1)] transition-all duration-300 flex flex-col justify-between space-y-5 active:scale-[0.99]"
               >
-                <div className="flex items-start gap-3.5 sm:gap-4">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-khair-softBeige group-hover:border-khair-gold/60 flex items-center justify-center text-khair-botanical overflow-hidden flex-shrink-0 transition-colors">
-                    {doc.photo_url &&
-                    doc.photo_url.includes('/') &&
-                    !doc.photo_url.endsWith('/khair-emblem.png') ? (
-                      <img
-                        src={doc.photo_url}
-                        alt={doc.name}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <User className="w-6 h-6 sm:w-7 sm:h-7 text-khair-botanical" strokeWidth={1.6} />
-                    )}
+                <div className="space-y-3.5">
+                  <div className="flex items-start gap-3.5 sm:gap-4">
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-khair-softBeige group-hover:border-khair-gold/60 flex items-center justify-center text-khair-botanical overflow-hidden flex-shrink-0 transition-colors">
+                      {doc.photo_url &&
+                      doc.photo_url.includes('/') &&
+                      !doc.photo_url.endsWith('/khair-emblem.png') ? (
+                        <img
+                          src={doc.photo_url}
+                          alt={doc.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-6 h-6 sm:w-7 sm:h-7 text-khair-botanical" strokeWidth={1.6} />
+                      )}
+                    </div>
+
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="font-serif text-[19px] sm:text-xl font-bold text-khair-deepForest group-hover:text-khair-botanical transition-colors leading-snug">
+                        {doc.name}
+                      </h3>
+                      <p className="text-xs font-semibold text-khair-goldDark leading-snug">
+                        {doc.specialization}
+                      </p>
+                      <p className="text-xs text-khair-charcoal/70">{doc.qualifications}</p>
+                    </div>
                   </div>
 
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="font-serif text-[19px] sm:text-xl font-bold text-khair-deepForest group-hover:text-khair-botanical transition-colors leading-snug">
-                      {doc.name}
-                    </h3>
-                    <p className="text-xs font-semibold text-khair-goldDark">
-                      {doc.specialization}
+                  {doc.biography && (
+                    <p className="text-xs text-khair-charcoal/75 leading-relaxed line-clamp-2">
+                      {doc.biography}
                     </p>
-                    <p className="text-xs text-khair-charcoal/70 line-clamp-1">{doc.qualifications}</p>
-                  </div>
+                  )}
                 </div>
 
-                <div className="pt-3.5 sm:pt-4 border-t border-khair-softBeige/80 flex items-center justify-between text-xs">
-                  <span className="text-khair-charcoal/70 font-medium">
-                    {doc.experience_years}+ {t.experienceYears}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-khair-deepForest group-hover:text-khair-botanical transition-colors">
+                <div className="pt-3.5 sm:pt-4 border-t border-khair-softBeige/80 flex items-center justify-between gap-2 text-xs">
+                  {doc.experience_years > 0 ? (
+                    <span className="text-khair-charcoal/70 font-medium">
+                      {doc.experience_years}+ {t.experienceYears}
+                    </span>
+                  ) : (
+                    <span className="text-khair-charcoal/65 font-medium truncate">
+                      {doc.qualifications}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-khair-deepForest group-hover:text-khair-botanical transition-colors flex-shrink-0">
                     <span>{t.viewProfile}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-khair-goldDark group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform" />
                   </span>

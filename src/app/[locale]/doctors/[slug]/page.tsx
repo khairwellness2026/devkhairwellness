@@ -111,10 +111,12 @@ export default async function DoctorProfilePage({
                     <GraduationCap className="w-3.5 h-3.5 text-khair-goldDark" />
                     {doc.qualifications}
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-khair-goldDark" />
-                    {doc.experience_years}+ {t.experienceYears}
-                  </span>
+                  {doc.experience_years > 0 && (
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-khair-goldDark" />
+                      {doc.experience_years}+ {t.experienceYears}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

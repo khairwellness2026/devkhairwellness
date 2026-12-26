@@ -142,6 +142,7 @@ test('production security checks: no hardcoded backdoor credentials or old phone
     assert.ok(!content.includes('60670'), `Outdated phone number 60670 found in ${file}`);
     assert.ok(!content.includes('60870'), `Outdated phone number 60870 found in ${file}`);
     assert.ok(!content.includes('90204'), `Outdated secondary phone number 90204 found in ${file}`);
+    assert.ok(!content.includes('@khair.in'), `Outdated email domain @khair.in found in ${file}`);
     assert.ok(!content.includes('gallery_image_id'), `Invalid DB column gallery_image_id found in ${file}`);
     assert.ok(!content.includes('shadow-xs'), `Invalid Tailwind v3 class shadow-xs found in ${file}`);
     assert.ok(!content.includes('backdrop-blur-xs'), `Invalid Tailwind v3 class backdrop-blur-xs found in ${file}`);

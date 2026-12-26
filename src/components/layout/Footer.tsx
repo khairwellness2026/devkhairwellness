@@ -102,7 +102,7 @@ export default function Footer({
   const siteName = settings?.site_name || t.brandNameFallback;
   const phonePrimary = settings?.phone_primary || '+91 89215 46584';
   const phoneSecondary = settings?.phone_secondary?.trim() || '';
-  const email = settings?.email || 'info@khair.in';
+  const email = settings?.email || 'info@khairhealthcare.in';
   const address = settings?.address_line || t.defaultAddress;
   const footerText = settings?.footer_text || t.footerCopyrightFallback;
 
